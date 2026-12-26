@@ -95,6 +95,12 @@ def test_names_a_theme_by_its_distinctive_words_or_plainly_when_it_has_none() ->
     assert theme_name(["Fine", "Good", "Okay"], [0, 1, 2]) == "Similar messages"
 
 
+def test_keeps_accents_and_curly_apostrophes_in_the_words_of_a_theme() -> None:
+    messages = ["The café won’t open", "That café won’t reply", "Lovely shoes", "Nice hat"]
+
+    assert distinctive_words(messages, [0, 1], 3) == ["café", "won't"]
+
+
 def test_gives_each_message_the_name_of_its_theme_and_leaves_the_rest_without_one() -> None:
     messages = ["Parcel late", "Lovely colour", "Late parcel again", "My parcel was late"]
 
