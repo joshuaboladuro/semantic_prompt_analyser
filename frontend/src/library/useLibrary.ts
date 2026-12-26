@@ -61,11 +61,12 @@ export function useLibrary(open: boolean, embed: (texts: string[]) => Promise<nu
     async (name: string, text: string) => {
       const current = store.current;
       const passages = splitIntoPassages(text);
-      if (!current || passages.length === 0) return;
-      if (total + passages.length > MAX_PASSAGES) {
-        throw new Error(
-          `That would make ${total + passages.length} passages. The library holds ${MAX_PASSAGES}.`,
-        );
+      if (!current) return;
+      if (passages.length === 0) throw new Error(`There is no text to add in ${name}.`);
+      const replaced = contents.sources.find((source) => source.name === name)?.passages ?? 0;
+      const after = total - replaced + passages.length;
+      if (after > MAX_PASSAGES) {
+        throw new Error(`That would make ${after} passages. The library holds ${MAX_PASSAGES}.`);
       }
       setProgress({ done: 0, total: passages.length });
       try {
@@ -82,7 +83,7 @@ export function useLibrary(open: boolean, embed: (texts: string[]) => Promise<nu
         setProgress(null);
       }
     },
-    [embed, refresh, total],
+    [embed, refresh, total, contents.sources],
   );
 
   const change = useCallback(

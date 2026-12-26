@@ -13,10 +13,16 @@ import { UploadButton } from "./UploadButton";
 
 const EXAMPLE_NAME = "Made up shop reviews";
 
-/** A name for pasted text, taken from how it starts. */
-export function nameFor(text: string): string {
+/**
+ * A name for pasted text, taken from how it starts. Adding under a taken name replaces what is
+ * there, so two pastes that start alike are numbered instead.
+ */
+export function nameFor(text: string, taken: string[]): string {
   const [firstLine] = text.trim().split("\n");
-  return firstLine.length > 40 ? `${firstLine.slice(0, 40).trimEnd()}...` : firstLine;
+  const start = firstLine.length > 40 ? `${firstLine.slice(0, 40).trimEnd()}...` : firstLine;
+  let name = start;
+  for (let copy = 2; taken.includes(name); copy++) name = `${start} (${copy})`;
+  return name;
 }
 
 export function LibraryCard({ library }: { library: Library }) {
@@ -37,7 +43,8 @@ export function LibraryCard({ library }: { library: Library }) {
   };
 
   const addInput = async () => {
-    if (await store(nameFor(input), input)) setInput("");
+    const taken = sources.map((source) => source.name);
+    if (await store(nameFor(input, taken), input)) setInput("");
   };
 
   const addFile = (file: File) =>
