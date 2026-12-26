@@ -10,7 +10,11 @@ import {
 } from "./labels";
 import { useReading } from "./useReading";
 
-type ShareLabels = (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
+type ShareLabels = (
+  texts: string[],
+  groups: LabelGroup[],
+  signal?: AbortSignal,
+) => Promise<number[][][]>;
 
 /**
  * Reads intent, topic and tone for a text, plus any labels the visitor adds.
@@ -26,8 +30,8 @@ export function useLabels(text: string | null, shareLabels: ShareLabels) {
   }, [ownLabels]);
 
   const read = useCallback(
-    async (texts: string[]): Promise<GroupReading[][]> => {
-      const shares = await shareLabels(texts, groups);
+    async (texts: string[], signal?: AbortSignal): Promise<GroupReading[][]> => {
+      const shares = await shareLabels(texts, groups, signal);
       return shares.map((perGroup) => readGroups(groups, perGroup));
     },
     [shareLabels, groups],
