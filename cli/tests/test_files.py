@@ -19,6 +19,11 @@ def test_text_file_gives_one_message_per_line(tmp_path: Path) -> None:
     assert read_file(path).messages == ["first", "second"]
 
 
+def test_text_file_keeps_a_message_with_a_line_separator_whole(tmp_path: Path) -> None:
+    path = _write(tmp_path, "messages.txt", "Late again.\u2028Not happy.\nLovely\n")
+    assert read_file(path).messages == ["Late again.\u2028Not happy.", "Lovely"]
+
+
 def test_csv_with_no_header_uses_the_column_with_the_most_words(tmp_path: Path) -> None:
     path = _write(tmp_path, "data.csv", '1,"Good, really",5\n2,Bad,1\n')
     assert read_file(path).messages == ["Good, really", "Bad"]
