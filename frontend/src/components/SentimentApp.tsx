@@ -91,7 +91,10 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
         </ModePanel>
         <ModePanel mode="batch" active={mode}>
           <BatchPanel
-            open={mode === "batch" && status.phase === "ready"}
+            // The box is held still while the examples are read, so that never waits on a download.
+            open={
+              mode === "batch" && status.phase === "ready" && embeddingStatus.phase !== "loading"
+            }
             classify={classify}
             readEmotions={readEmotions}
             embed={embed}
