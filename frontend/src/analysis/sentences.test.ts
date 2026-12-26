@@ -45,3 +45,22 @@ test("keeps a title with the name after it", () => {
     "Bye.",
   ]);
 });
+
+test("splits sentences typed without capital letters", () => {
+  expect(splitSentences("the food was awful. the staff were kind. ok I guess")).toEqual([
+    "the food was awful.",
+    "the staff were kind.",
+    "ok I guess",
+  ]);
+});
+
+test("does not split after a short form or a pause", () => {
+  for (const sentence of [
+    "Bring snacks, drinks etc. for the trip",
+    "Some rooms, e.g. the attic, were cold",
+    "It opens at 9 a.m. most days",
+    "Well... it was fine I suppose",
+  ]) {
+    expect(splitSentences(sentence)).toEqual([sentence]);
+  }
+});

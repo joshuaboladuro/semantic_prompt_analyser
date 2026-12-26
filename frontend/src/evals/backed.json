@@ -2,16 +2,16 @@
   "ranOn": "2026-12-26",
   "answers": 875,
   "models": 6,
-  "sentences": 5470,
+  "sentences": 5509,
   "madeUp": 362,
   "byWords": {
-    "caught": 0.5635,
-    "falseAlarms": 0.1288,
-    "rightWhenFlagged": 0.2367
+    "caught": 0.5691,
+    "falseAlarms": 0.1284,
+    "rightWhenFlagged": 0.2376
   },
   "byMeaning": {
     "caught": 0.3232,
-    "falseAlarms": 0.1948,
-    "rightWhenFlagged": 0.1052
+    "falseAlarms": 0.196,
+    "rightWhenFlagged": 0.1039
   }
 }

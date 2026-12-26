@@ -321,7 +321,7 @@ the question's own paragraph and holds one of the listed answers.
 | 28 documents, 1,973 passages, 4,449 questions | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
 | --------------------------------------------- | ---------- | -------------- | -------------- | -------------------- |
 | Meaning alone                                 | 66.3%      | 82.0%          | 87.1%          | 0.752                |
-| Meaning and words                             | 75.2%      | 89.1%          | 92.7%          | 0.828                |
+| Meaning and words                             | 75.2%      | 89.1%          | 92.8%          | 0.828                |
 
 The library used to search by meaning alone. This test showed it missing
 passages that share an exact name or number with the question, so the search
@@ -559,10 +559,10 @@ with every made up stretch marked by hand. The script takes the 875 test answers
 to questions, splits them as the app does, and calls a sentence made up when any
 part of it was marked.
 
-| 5,470 sentences, 362 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
+| 5,509 sentences, 362 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
 | ----------------------------------------- | ---------------- | -------------- | -------------------- |
-| Closeness in meaning, at 0.5              | 32.3%            | 19.5%          | 10.5%                |
-| Shared words, at half, and no new numbers | 56.4%            | 12.9%          | 23.7%                |
+| Closeness in meaning, at 0.5              | 32.3%            | 19.6%          | 10.4%                |
+| Shared words, at half, and no new numbers | 56.9%            | 12.8%          | 23.8%                |
 
 The lab used to flag a sentence when its embedding was not close to any passage.
 This test showed that was only a little better than guessing: an invented detail
