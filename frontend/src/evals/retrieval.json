@@ -5,12 +5,12 @@
     "passages": 74,
     "questions": 5928,
     "meaningOnly": {
-      "recall": [0.691, 0.8548, 0.9045],
-      "meanReciprocalRank": 0.7823
+      "recall": [0.6913, 0.8548, 0.9045],
+      "meanReciprocalRank": 0.7825
     },
     "meaningAndWords": {
-      "recall": [0.7753, 0.9168, 0.9467],
-      "meanReciprocalRank": 0.8511
+      "recall": [0.7755, 0.9168, 0.9467],
+      "meanReciprocalRank": 0.8512
     }
   },
   "fullLibrary": {
@@ -18,12 +18,12 @@
     "passages": 1973,
     "questions": 4449,
     "meaningOnly": {
-      "recall": [0.6628, 0.8197, 0.8705],
+      "recall": [0.6626, 0.8197, 0.871],
       "meanReciprocalRank": 0.7522
     },
     "meaningAndWords": {
-      "recall": [0.7519, 0.8908, 0.9276],
-      "meanReciprocalRank": 0.8279
+      "recall": [0.7525, 0.891, 0.9274],
+      "meanReciprocalRank": 0.8283
     }
   }
 }
