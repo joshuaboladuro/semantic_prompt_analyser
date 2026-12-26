@@ -100,6 +100,7 @@ export function ResultPanel({
       </Hint>
     );
   }
+  if (hasText) return <Hint title="Scoring your text">It only takes a moment.</Hint>;
   return (
     <Hint
       title="Nothing to score yet"
