@@ -29,6 +29,7 @@ export function BatchTable({ results, counts }: Props) {
 
   const rows = rowOrder(results, filter, sortBy);
   const shown = rows.slice(0, limit);
+  const hidden = rows.length - shown.length;
   const showFiltered = (option: LabelFilter) => {
     setFilter(option);
     setLimit(FIRST_ROWS);
@@ -108,19 +109,19 @@ export function BatchTable({ results, counts }: Props) {
           <p role="status" className="text-sm text-soft">
             Showing {shown.length} of {rows.length}
           </p>
-          {shown.length < rows.length && (
-            <>
-              <button
-                type="button"
-                onClick={() => setLimit(limit + MORE_ROWS)}
-                className={QUIET_BUTTON}
-              >
-                Show {Math.min(MORE_ROWS, rows.length - shown.length)} more
-              </button>
-              <button type="button" onClick={() => setLimit(rows.length)} className={QUIET_BUTTON}>
-                Show all {rows.length}
-              </button>
-            </>
+          {hidden > MORE_ROWS && (
+            <button
+              type="button"
+              onClick={() => setLimit(limit + MORE_ROWS)}
+              className={QUIET_BUTTON}
+            >
+              Show {MORE_ROWS} more
+            </button>
+          )}
+          {hidden > 0 && (
+            <button type="button" onClick={() => setLimit(rows.length)} className={QUIET_BUTTON}>
+              Show all {rows.length}
+            </button>
           )}
         </div>
       )}
