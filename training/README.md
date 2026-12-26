@@ -30,8 +30,8 @@ Training needs no GPU. Expect roughly an hour on two CPU cores.
 | `calibrate.py` | Fits one temperature on the 2,000 validation tweets, checks it on the test tweets and with `--save` writes `calibration.json` beside the model. The app and the command line tool divide by that temperature, and the app draws its confidence chart from the same file. |
 
 User names are replaced with `@user` and links with `http` before training and
-before scoring, the same masking TweetEval applies. Emoji, arrows and
-bullet shapes get a space on each side, because the tokenizer drops any word that
+before scoring, the same masking TweetEval applies. Emoji, arrows,
+boxed numbers and bullet shapes get a space on each side, because the tokenizer drops any word that
 touches one. Styled letters such as 𝗯𝗼𝗹𝗱 and joined ones such as ﬁ become plain ones. The browser does all of this too
 (`frontend/src/analysis/normalise.ts`).
 

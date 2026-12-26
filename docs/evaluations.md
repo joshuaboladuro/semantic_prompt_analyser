@@ -76,6 +76,11 @@ now reads 91.8%. Text copied from a PDF often has "ff" or "fi" as one character,
 emoji and full width letters are covered too. Only about two in every thousand test
 tweets have one of these, and one fewer is right now, so accuracy is still 68.3%.
 
+Numbers in boxes and circles were the worst of them, because people use them for lists.
+"1️⃣Terrible support 2️⃣Slow delivery" read 80.4% positive, with "Terrible" and "Slow"
+both lost. It now reads 93.1% negative. Two of the test tweets have one, and both were
+right before and after.
+
 ```bash
 cd training
 python evaluate.py --model-dir ../frontend/public/models/sentiment
