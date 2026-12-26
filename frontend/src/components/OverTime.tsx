@@ -19,6 +19,14 @@ const EACH: Record<Period, string> = {
   year: "year by year",
 };
 
+/** Room for the name under a bar, so "Sept 2026" does not run into the one beside it on a phone. */
+const BAR_WIDTH: Record<Period, string> = {
+  day: "min-w-11",
+  week: "min-w-11",
+  month: "min-w-14",
+  year: "min-w-11",
+};
+
 function describe(bucket: Bucket, period: Period): string {
   const name = namedPeriod(bucket.start, period);
   const noun = bucket.total === 1 ? "message" : "messages";
@@ -57,7 +65,7 @@ export function OverTime({ timeline }: { timeline: Timeline }) {
               <li
                 key={bucket.start}
                 title={describe(bucket, period)}
-                className="flex min-w-9 flex-1 flex-col items-center gap-1"
+                className={`flex flex-1 flex-col items-center gap-1 ${BAR_WIDTH[period]}`}
               >
                 <span className="sr-only">{describe(bucket, period)}</span>
                 <span aria-hidden className="text-xs tabular-nums text-soft">
