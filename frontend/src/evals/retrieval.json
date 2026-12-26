@@ -22,8 +22,8 @@
       "meanReciprocalRank": 0.7522
     },
     "meaningAndWords": {
-      "recall": [0.7519, 0.8903, 0.9276],
-      "meanReciprocalRank": 0.8278
+      "recall": [0.7519, 0.8908, 0.9274],
+      "meanReciprocalRank": 0.8279
     }
   }
 }

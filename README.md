@@ -138,9 +138,9 @@ separate validation split, evens that out without changing any label.
 | 90% or more | 82.1%                   | 91.9%             |
 | 80 to 90%   | 66.0%                   | 79.4%             |
 | 70 to 80%   | 58.8%                   | 68.4%             |
-| 60 to 70%   | 51.6%                   | 60.0%             |
-| 50 to 60%   | 50.1%                   | 53.0%             |
-| Under 50%   | 43.9%                   | 45.6%             |
+| 60 to 70%   | 51.5%                   | 60.0%             |
+| 50 to 60%   | 50.0%                   | 53.0%             |
+| Under 50%   | 43.9%                   | 45.5%             |
 
 Weighted by how many tweets fall in each row, the gap between what the model
 claimed and how often it was right fell from 13.9 points to 4.0 on the test

@@ -57,7 +57,7 @@ symbol to it. Worse, an emoji typed straight after a word took the word with it.
 
 The app now puts a space around emoji before scoring, and the same message reads
 91.8% negative. On the 816 test tweets that use emoji, the sentiment was right for
-67.2%, up from 66.5%. It is a small gain because most of those tweets had a space
+67.0%, up from 66.5%. It is a small gain because most of those tweets had a space
 already.
 
 I also tried swapping each emoji for its Unicode name, such as "pouting face". That
@@ -69,6 +69,12 @@ because Unicode files them as maths symbols. "𝗧𝗵𝗶𝘀 𝗶𝘀 𝗮𝘄
 neutral. They are now read as plain letters, and it scores 91.3% negative, the same
 as when it is typed normally. None of the test tweets use them, so no figure here
 moved.
+
+Bullets and joined letters did the same. "►Terrible, avoid" read 33.5% negative and
+now reads 91.8%. Text copied from a PDF often has "ff" or "fi" as one character, so
+"The oﬃce staﬀ were unhelpful" went from 42.7% negative to 68.1%. Arrows, clock
+emoji and full width letters are covered too. Only about two in every thousand test
+tweets have one of these, and one fewer is right now, so accuracy is still 68.3%.
 
 ```bash
 cd training

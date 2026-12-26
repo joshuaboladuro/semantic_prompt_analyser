@@ -31,6 +31,7 @@ def test_normalise_masks_names_and_links() -> None:
 def test_normalise_keeps_emoji_apart_from_words() -> None:
     assert normalise("This is awful😡") == "This is awful 😡 "
     assert normalise("love❤️it") == "love ❤️ it"
+    assert normalise("►Great, good→bad") == " ► Great, good → bad"
 
 
 def test_an_emoji_does_not_hide_the_word_it_touches(sentiment: SentimentModel) -> None:
@@ -40,6 +41,11 @@ def test_an_emoji_does_not_hide_the_word_it_touches(sentiment: SentimentModel) -
 def test_styled_letters_score_like_plain_ones(sentiment: SentimentModel) -> None:
     assert normalise("𝗟𝗼𝘃𝗲 it, 𝑤ℎ𝑦 not") == "Love it, why not"
     assert sentiment.score("𝗟𝗢𝗩𝗘 𝗜𝗧") == sentiment.score("LOVE IT")
+
+
+def test_joined_letters_from_a_pdf_score_like_plain_ones(sentiment: SentimentModel) -> None:
+    assert normalise("ﬁne staﬀ") == "fine staff"
+    assert sentiment.score("diﬃcult staﬀ") == sentiment.score("difficult staff")
 
 
 def test_scores_cover_three_labels_and_add_up_to_one(sentiment: SentimentModel) -> None:
