@@ -29,7 +29,7 @@ import { useFirstOpen } from "./useFirstOpen";
 const EXAMPLE_INPUT = EXAMPLE_REVIEWS.join("\n");
 
 interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {
-  /** Whether this tab is showing and the model is ready for its examples. */
+  /** Whether this tab is showing and the models are ready for its examples. */
   open?: boolean;
 }
 
@@ -126,6 +126,8 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
             setInput(event.target.value);
             setNote(null);
             setBeside(NOTHING_BESIDE);
+            // Results outlive an edit, but scores for made up messages would pass for the visitor's own.
+            if (input === EXAMPLE_INPUT) setResults(null);
           }}
           onFocus={(event) => {
             if (input === EXAMPLE_INPUT) event.target.select();
