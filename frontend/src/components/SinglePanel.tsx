@@ -54,8 +54,13 @@ export function SinglePanel({
     // On a slow connection the box can be typed in before the scripts arrive.
     // That text is on the page but not in state, and the next render would wipe it.
     const alreadyThere = readSharedText(window.location.hash, MAX_LENGTH) ?? box.current?.value;
-    // Opening on an example shows what the page does before anyone has to type.
-    setText(alreadyThere || MIXED_EXAMPLE);
+    if (alreadyThere) {
+      setText(alreadyThere);
+    } else if (document.activeElement !== box.current) {
+      // Opening on an example shows what the page does before anyone has to type. Someone already
+      // in the box is about to, and their first words would end up on the end of it.
+      setText(MIXED_EXAMPLE);
+    }
   }, []);
 
   useEffect(() => {

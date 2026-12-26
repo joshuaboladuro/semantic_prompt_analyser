@@ -33,6 +33,16 @@ test("keeps what was typed before the scripts loaded", async () => {
   expect(screen.getByLabelText<HTMLTextAreaElement>("Text to analyse").value).toBe("Too slow");
 });
 
+test("leaves the box empty for someone already in it", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  container.innerHTML = renderToString(panel);
+  container.querySelector("textarea")!.focus();
+
+  render(panel, { container, hydrate: true });
+
+  expect(box().value).toBe("");
+});
+
 function box() {
   return screen.getByLabelText<HTMLTextAreaElement>("Text to analyse");
 }
