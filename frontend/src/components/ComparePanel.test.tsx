@@ -138,3 +138,19 @@ test("warns under a version that is not in English", async () => {
 
   expect(screen.getAllByText("This may not be in English.")).toHaveLength(1);
 });
+
+test("opens on an example pair, and only the first time", () => {
+  const props = { classify: vi.fn(), embed: NEVER, shareLabels: vi.fn() };
+  const status = { phase: "ready" } as const;
+  const { rerender } = render(<ComparePanel {...props} labelStatus={status} open={false} />);
+  const first = screen.getByLabelText("First version") as HTMLTextAreaElement;
+  expect(first.value).toBe("");
+
+  rerender(<ComparePanel {...props} labelStatus={status} open />);
+  expect(first.value).not.toBe("");
+
+  fireEvent.change(first, { target: { value: "" } });
+  rerender(<ComparePanel {...props} labelStatus={status} open={false} />);
+  rerender(<ComparePanel {...props} labelStatus={status} open />);
+  expect(first.value).toBe("");
+});
