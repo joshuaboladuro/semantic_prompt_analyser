@@ -54,6 +54,12 @@ test("starts empty when nothing usable is stored", () => {
   expect(loadHistory(fakeStorage('{"a":1}'))).toEqual([]);
 });
 
+test("leaves out entries that are not results", () => {
+  const saved = ["buy milk", null, { text: "no scores" }, { id: 1, scores: {} }, entry("kept")];
+
+  expect(loadHistory(fakeStorage(JSON.stringify(saved)))).toEqual([entry("kept")]);
+});
+
 test("carries on without a history when the browser blocks storage", () => {
   const blocked = () => {
     throw new DOMException("Access is denied", "SecurityError");

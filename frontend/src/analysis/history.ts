@@ -1,4 +1,4 @@
-import type { SentimentResult } from "./types";
+import { LABELS, type SentimentResult } from "./types";
 
 export const HISTORY_LIMIT = 8;
 const STORAGE_KEY = "history";
@@ -12,6 +12,14 @@ export function addToHistory(
   return [result, ...others].slice(0, HISTORY_LIMIT);
 }
 
+/** Every app run on localhost:3000 shares one storage, so another may have saved its own "history". */
+function isResult(entry: Partial<SentimentResult> | null): entry is SentimentResult {
+  return (
+    typeof entry?.text === "string" &&
+    LABELS.every((label) => typeof entry.scores?.[label] === "number")
+  );
+}
+
 /**
  * Storage is passed as a function because a browser set to block cookies throws as soon as
  * `localStorage` is touched, before anything is read from it.
@@ -19,7 +27,7 @@ export function addToHistory(
 export function loadHistory(storage: () => Pick<Storage, "getItem">): SentimentResult[] {
   try {
     const saved: unknown = JSON.parse(storage().getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(saved) ? saved : [];
+    return Array.isArray(saved) ? saved.filter(isResult) : [];
   } catch {
     return [];
   }
