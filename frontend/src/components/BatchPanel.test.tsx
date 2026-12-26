@@ -423,4 +423,5 @@ test("opens on the made up examples and says so", async () => {
 
   type("My own message");
   expect(screen.queryByText(/These messages are made up/)).toBeNull();
+  expect(screen.queryByRole("region", { name: "Batch results" })).toBeNull();
 });
