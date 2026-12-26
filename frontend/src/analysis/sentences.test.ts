@@ -33,6 +33,24 @@ test("keeps the number of a list item with its sentence", () => {
   ]);
 });
 
+test("splits a list typed on one line before each number", () => {
+  expect(splitSentences("1. Great food 2. Bad service 3. Paid 4. Never again")).toEqual([
+    "1. Great food",
+    "2. Bad service",
+    "3. Paid",
+    "4. Never again",
+  ]);
+  expect(splitSentences("1) Great food 2) Bad service")).toEqual([
+    "1) Great food",
+    "2) Bad service",
+  ]);
+});
+
+test("only takes a number for a list item when the numbers count up from one", () => {
+  expect(splitSentences("I ordered 2. Never arrived.")).toEqual(["I ordered 2.", "Never arrived."]);
+  expect(splitSentences("1. I paid 40. Too much.")).toEqual(["1. I paid 40.", "Too much."]);
+});
+
 test("does not lose a number with nothing after it", () => {
   expect(splitSentences("How many stars? 5.")).toEqual(["How many stars?", "5."]);
 });
@@ -82,6 +100,8 @@ test("does not split after a short form or a pause", () => {
     "Man United vs. Arsenal was dull",
     "A big brand, e.g. Apple, would refund me",
     "Mt. Fuji was the best part",
+    "The staff (esp. Maria) were lovely",
+    "Rev. Green gave the talk",
   ]) {
     expect(splitSentences(sentence)).toEqual([sentence]);
   }
