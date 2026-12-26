@@ -27,6 +27,12 @@ test("puts spaces around bullets and arrows", () => {
   expect(readable("good→bad")).toBe("good → bad");
 });
 
+test("keeps a number in a box or a circle apart from the word it touches", () => {
+  expect(readable("1️⃣Slow")).toBe("1\uFE0F \u20E3 Slow");
+  expect(readable("①Slow")).toBe(" ① Slow");
+  expect(readable("∙Slow")).toBe(" ∙ Slow");
+});
+
 test("leaves accents, signs and other alphabets alone", () => {
   expect(readable("Café… £5 ½ off™ Спасибо")).toBe("Café… £5 ½ off™ Спасибо");
 });
