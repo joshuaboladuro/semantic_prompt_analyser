@@ -7,6 +7,11 @@ test("names the version that has a negative word when the other has none", () =>
   expect(describeNegation("Nobody answered.", "They answered.")).toContain("first");
 });
 
+test("knows short forms typed without their apostrophe", () => {
+  expect(describeNegation("it dont work", "it works")).toContain("Only the first version");
+  expect(describeNegation("it wasnt late", "it isn't late")).toBeNull();
+});
+
 test("stays quiet when both versions or neither have one", () => {
   expect(describeNegation("It isn't ready.", "It is not ready yet.")).toBeNull();
   expect(describeNegation("It is late.", "It arrived late.")).toBeNull();
