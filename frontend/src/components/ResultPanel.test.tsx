@@ -51,6 +51,13 @@ test("explains the wait when text was typed before the model loaded", () => {
   expect(screen.getByText(/as soon as the model has loaded/)).toBeTruthy();
 });
 
+test("does not call the box empty while the first text is being scored", () => {
+  renderPanel({ hasText: true });
+
+  expect(screen.getByText("Scoring your text")).toBeTruthy();
+  expect(screen.queryByText("Nothing to score yet")).toBeNull();
+});
+
 test("keeps the text and points at the retry when the model did not load", () => {
   renderPanel({ hasText: true, status: { phase: "error", message: "network" }, error: "network" });
 
