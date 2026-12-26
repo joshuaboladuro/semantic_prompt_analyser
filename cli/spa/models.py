@@ -24,10 +24,11 @@ _STYLED_LETTERS = re.compile(
     "[\U0001d400-\U0001d7ff\u2102\u210a-\u2113\u2115\u2119-\u211d"
     "\u2124\u2128\u212c\u212d\u212f-\u2131\u2133\u2134\ufb00-\ufb06\uff01-\uff5e]"
 )
-# Emoji, arrows and the shapes people use as bullets.
+# Emoji, arrows, numbers in circles or boxes and the shapes people use as bullets. \u20e3 is the
+# box drawn round the digit before it.
 _SYMBOL = (
-    "\U0001f000-\U0001faff\u203c\u2049\u2190-\u21ff"
-    "\u2300-\u23ff\u25a0-\u27bf\u2b00-\u2bff"
+    "\U0001f000-\U0001faff\u203c\u2049\u20e3\u2190-\u21ff\u2219"
+    "\u2300-\u23ff\u2460-\u24ff\u25a0-\u27bf\u2b00-\u2bff"
 )
 _SYMBOLS = re.compile(f"[{_SYMBOL}][{_SYMBOL}\ufe0f\u200d]*")
 
