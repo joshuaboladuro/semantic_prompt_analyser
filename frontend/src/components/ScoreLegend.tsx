@@ -35,7 +35,9 @@ export function ScoreLegend({ scores, active = null, onActive, detail }: Props) 
           />
           <dt className="mr-auto">{LABEL_STYLE[label].name}</dt>
           {detail && (
-            <dd className="text-sm font-normal tabular-nums text-muted">{detail(label)}</dd>
+            <dd className="text-sm font-normal whitespace-nowrap tabular-nums text-muted">
+              {detail(label)}
+            </dd>
           )}
           <dd className="w-16 text-right text-lg tabular-nums">{formatTenths(tenths[label])}</dd>
         </div>
