@@ -35,7 +35,7 @@ export function BatchResults({ results, actions }: Props) {
         info="Each message counts once, under the label it scored highest for."
         actions={actions}
       >
-        <div className="grid items-center gap-8 py-2 md:grid-cols-2 md:gap-12">
+        <div className="grid items-center gap-8 py-2 lg:grid-cols-2 lg:gap-12">
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
             <ScoreRing scores={shares} active={active} onActive={setActive}>
               <span className="text-3xl font-semibold tabular-nums">
