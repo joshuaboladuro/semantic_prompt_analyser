@@ -58,6 +58,15 @@ test("ranks the strongest emotions and leaves out the no emotion label", () => {
   ]);
 });
 
+test("ranks an emotion that counts above a higher score that does not", () => {
+  const emotions: Emotion[] = [
+    { label: "embarrassment", score: 0.196, detected: false },
+    { label: "disapproval", score: 0.155, detected: true },
+  ];
+
+  expect(strongestEmotions(emotions, 1)[0].label).toBe("disapproval");
+});
+
 test("picks the strongest detected emotion as the clearest", () => {
   const emotions: Emotion[] = [
     { label: "relief", score: 0.4, detected: false },

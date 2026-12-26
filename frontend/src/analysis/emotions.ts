@@ -42,15 +42,19 @@ export function scoreEmotions(embedding: number[], head: EmotionHead): Emotion[]
   });
 }
 
-/** The highest scoring emotions, strongest first, leaving out the "no emotion" label. */
+/**
+ * The emotions the model counts as present, strongest first, then the closest of the rest. Each
+ * has its own threshold, so one that counts can score below one that does not.
+ */
 export function strongestEmotions(emotions: Emotion[], count: number): Emotion[] {
   return emotions
     .filter((emotion) => emotion.label !== NO_EMOTION)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => Number(b.detected) - Number(a.detected) || b.score - a.score)
     .slice(0, count);
 }
 
 /** The strongest emotion the model counts as present, or null when there is none. */
 export function clearestEmotion(emotions: Emotion[]): Emotion | null {
-  return strongestEmotions(emotions, emotions.length).find((emotion) => emotion.detected) ?? null;
+  const [strongest] = strongestEmotions(emotions, 1);
+  return strongest?.detected ? strongest : null;
 }
