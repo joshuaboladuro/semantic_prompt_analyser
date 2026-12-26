@@ -92,6 +92,15 @@ def test_keeps_a_message_with_a_line_break_or_a_pipe_on_one_line() -> None:
     assert '1. "Late \\| again and again" (negative 95.0%)' in report
 
 
+def test_says_how_many_messages_were_too_long_to_read_to_the_end() -> None:
+    report = markdown_report([*RESULTS, scored("Still waiting. " * 200, 0.04, 0.9)], None)
+
+    assert (
+        "\n\n1 of 5 ran past about 2,000 characters, where the models stop reading.\n\n## Split"
+        in report
+    )
+
+
 def test_says_how_many_messages_may_not_be_in_english() -> None:
     foreign = Scored("Llegó tarde", {"positive": 0.04, "neutral": 0.92, "negative": 0.04}, None, True)
 

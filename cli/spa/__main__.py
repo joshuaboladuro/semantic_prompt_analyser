@@ -20,7 +20,15 @@ from .files import Loaded, neutralise_formula, read_file, write_csv
 from .language import LanguageCheck
 from .markdown import markdown_report
 from .models import Embedder, Emotion, EmotionHead, SentimentModel
-from .report import CSV_HEADER, Scored, kept_column_name, summarise, summarise_themes, to_row
+from .report import (
+    CSV_HEADER,
+    Scored,
+    kept_column_name,
+    runs_past_the_models,
+    summarise,
+    summarise_themes,
+    to_row,
+)
 from .themes import find_themes, theme_of_each_message
 
 REPO_MODELS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "models"
@@ -168,6 +176,8 @@ def print_one(result: Scored) -> None:
         print(f"{'emotion':<9}{result.emotion.label} {result.emotion.score * 100:.1f}%")
     if result.foreign:
         print("\nThis may not be in English, where the scores are close to a guess.")
+    if runs_past_the_models(result.text):
+        print("\nThis is very long. The models stop reading after about 2,000 characters.")
 
 
 if __name__ == "__main__":

@@ -85,3 +85,9 @@ def test_theme_summary_gives_each_theme_its_size_and_share() -> None:
 
 def test_theme_summary_says_so_when_nothing_groups() -> None:
     assert summarise_themes(PARCELS, []).startswith("No themes found.")
+
+
+def test_summary_says_when_a_message_was_too_long_to_read_to_the_end() -> None:
+    long = Scored("Still waiting. " * 200, BAD.scores)
+    assert "1 of 2 ran past about 2,000 characters" in summarise([GOOD, long])
+    assert "ran past" not in summarise([GOOD, BAD])
