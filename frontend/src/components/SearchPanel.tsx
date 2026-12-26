@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
-import { besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
+import { besideFirst, besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
 import { atLeast, buildIndex, DEFAULT_MINIMUM, type SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
@@ -61,8 +61,8 @@ export function SearchPanel({
   );
   const scores = useScoresFor(textsToScore, classify);
 
-  const messages = messagesFromLines(input);
-  const overLimit = messages.length > MAX_MESSAGES;
+  const lines = messagesFromLines(input);
+  const messages = lines.slice(0, MAX_MESSAGES);
   const running = done !== null;
 
   // An index only matches the messages it was built from, so any edit throws it away.
@@ -91,7 +91,8 @@ export function SearchPanel({
     setError(null);
     setDone(0);
     try {
-      onIndex({ ...(await buildIndex(texts, embed, setDone)), beside: itsBeside });
+      const built = await buildIndex(texts, embed, setDone);
+      onIndex({ ...built, beside: besideFirst(texts.length, itsBeside) });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be read.");
     } finally {
@@ -134,7 +135,7 @@ export function SearchPanel({
             <button
               type="button"
               onClick={() => run(messages, beside)}
-              disabled={messages.length === 0 || overLimit || running}
+              disabled={messages.length === 0 || running}
               className={BUTTON}
             >
               {running
@@ -151,8 +152,8 @@ export function SearchPanel({
           />
         </div>
         <p className="text-xs text-muted">
-          {overLimit
-            ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
+          {lines.length > MAX_MESSAGES
+            ? `That is ${lines.length} messages. Only the first ${MAX_MESSAGES} are read at a time.`
             : `Up to ${MAX_MESSAGES}, one per line. Read in your browser, never uploaded.`}
         </p>
         {note && (

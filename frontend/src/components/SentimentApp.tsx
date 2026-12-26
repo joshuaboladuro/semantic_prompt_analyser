@@ -3,7 +3,7 @@
 import { MotionConfig } from "framer-motion";
 import { useCallback, useState, type ReactNode } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
-import { NOTHING_BESIDE, type Beside } from "@/analysis/beside";
+import { besideFirst, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { messagesFromLines } from "@/analysis/loadFile";
 import { buildIndex, type SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
@@ -53,11 +53,12 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
   /** Reads what is waiting in the Search tab, or made up reviews when that is empty. */
   const readMessages = async () => {
     const waiting = messagesFromLines(searchInput);
-    if (waiting.length > MAX_MESSAGES) throw new Error("Too many messages to read at once.");
-    const [messages, beside] =
+    const [lines, beside] =
       waiting.length > 0 ? [waiting, searchBeside] : [EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE];
-    setSearchIndex({ ...(await buildIndex(messages, embed)), beside });
-    replaceSearchInput(messages.join("\n"), beside);
+    const messages = lines.slice(0, MAX_MESSAGES);
+    const built = await buildIndex(messages, embed);
+    setSearchIndex({ ...built, beside: besideFirst(messages.length, beside) });
+    replaceSearchInput(lines.join("\n"), beside);
   };
 
   return (

@@ -7,7 +7,7 @@ import {
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
-import { besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
+import { besideFirst, besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { breakDown } from "@/analysis/breakdown";
 import type { Grouping } from "@/analysis/grouping";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
@@ -52,8 +52,8 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
   const [stoppedShortOf, setStoppedShortOf] = useState<number | null>(null);
   const stopper = useRef<AbortController | null>(null);
 
-  const messages = messagesFromLines(input);
-  const overLimit = messages.length > MAX_MESSAGES;
+  const lines = messagesFromLines(input);
+  const messages = lines.slice(0, MAX_MESSAGES);
   const running = done !== null;
   const grouping = grouped && grouped.results === results ? grouped.grouping : null;
   const timeline = useMemo(
@@ -99,7 +99,7 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
         stopper.current.signal,
       );
       setResults(scored);
-      setScoredBeside({ ...itsBeside, days: itsBeside.days?.slice(0, scored.length) ?? null });
+      setScoredBeside(besideFirst(scored.length, itsBeside));
       setStoppedShortOf(scored.length < texts.length ? texts.length : null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
@@ -144,7 +144,7 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
           <button
             type="button"
             onClick={() => run(messages, beside)}
-            disabled={messages.length === 0 || overLimit || running}
+            disabled={messages.length === 0 || running}
             className={BUTTON}
           >
             {running
@@ -159,8 +159,8 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
             onFile={loadFile}
           />
           <p className="text-xs text-muted sm:ml-auto">
-            {overLimit
-              ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
+            {lines.length > MAX_MESSAGES
+              ? `That is ${lines.length} messages. Only the first ${MAX_MESSAGES} are scored at a time.`
               : `Up to ${MAX_MESSAGES}, one per line. Read in your browser, never uploaded.`}
           </p>
         </div>

@@ -357,11 +357,12 @@ test("will not run with nothing to analyse", () => {
   expect(button.disabled).toBe(true);
 });
 
-test("explains the limit instead of running an oversized batch", () => {
+test("scores the first messages of an oversized batch and says the rest are left out", async () => {
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
   render(
     <BatchPanel
-      classify={vi.fn()}
-      readEmotions={vi.fn()}
+      classify={classify}
+      readEmotions={noEmotions}
       embed={vi.fn()}
       groupByMeaning={vi.fn()}
     />,
@@ -369,7 +370,12 @@ test("explains the limit instead of running an oversized batch", () => {
 
   type(Array.from({ length: MAX_MESSAGES + 1 }, (_, index) => `line ${index}`).join("\n"));
 
-  expect(screen.getByText(/The limit is 1000 at a time/)).toBeTruthy();
+  expect(screen.getByText(/That is 1001 messages. Only the first 1000 are scored/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 1000 messages" }));
+
+  const results = await screen.findByRole("region", { name: "Batch results" });
+  expect(within(results).getByText("Showing 10 of 1000")).toBeTruthy();
+  expect(classify.mock.calls.flatMap(([texts]) => texts)).not.toContain("line 1000");
 });
 
 test("reports a failed batch", async () => {

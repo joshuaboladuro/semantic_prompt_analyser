@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
+import { MAX_MESSAGES } from "@/analysis/batch";
 import { NOTHING_BESIDE } from "@/analysis/beside";
 import type { SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
@@ -207,6 +208,23 @@ test("keeps the dates and groups of an uploaded CSV for the chat, until the box 
   typeMessages("Slow\nLovely");
   await readMessages(2);
   expect(onIndex.mock.lastCall?.[0].beside).toEqual({ days: null, columns: [] });
+});
+
+test("reads the first messages of an oversized file, with the dates that belong to them", async () => {
+  const onIndex = vi.fn();
+  render(<SearchPanel embed={async (texts) => texts.map(() => [1, 0])} onIndex={onIndex} />);
+  const rows = Array.from({ length: MAX_MESSAGES + 1 }, (_, row) => `2026-10-05,Message ${row}`);
+  const file = new File([["date,review", ...rows].join("\n")], "long.csv");
+
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+  await screen.findByText(/Only the first 1000 are read at a time/);
+  await readMessages(MAX_MESSAGES);
+
+  const index: SearchIndex = onIndex.mock.lastCall?.[0];
+  expect(index.messages).toHaveLength(MAX_MESSAGES);
+  expect(index.beside?.days).toHaveLength(MAX_MESSAGES);
 });
 
 test("holds the messages still while they are being read", async () => {
