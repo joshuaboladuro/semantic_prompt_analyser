@@ -30,9 +30,9 @@ Training needs no GPU. Expect roughly an hour on two CPU cores.
 | `calibrate.py` | Fits one temperature on the 2,000 validation tweets, checks it on the test tweets and with `--save` writes `calibration.json` beside the model. The app and the command line tool divide by that temperature, and the app draws its confidence chart from the same file. |
 
 User names are replaced with `@user` and links with `http` before training and
-before scoring, the same masking TweetEval applies. Emoji get a space on each side,
-because the tokenizer drops any word that touches one, and styled letters such as
-𝗯𝗼𝗹𝗱 become plain ones. The browser does all of this too
+before scoring, the same masking TweetEval applies. Emoji, arrows and
+bullet shapes get a space on each side, because the tokenizer drops any word that
+touches one. Styled letters such as 𝗯𝗼𝗹𝗱 and joined ones such as ﬁ become plain ones. The browser does all of this too
 (`frontend/src/analysis/normalise.ts`).
 
 ## Results
@@ -57,10 +57,10 @@ top score in the group and "right" is how often that label was correct.
 | --- | --- | --- | --- |
 | 90% or more | 1,697 | 92.4% | 91.9% |
 | 80 to 90% | 3,037 | 85.4% | 79.4% |
-| 70 to 80% | 2,202 | 75.2% | 68.4% |
-| 60 to 70% | 2,183 | 65.0% | 60.0% |
-| 50 to 60% | 2,198 | 55.0% | 53.0% |
-| Under 50% | 967 | 45.9% | 45.6% |
+| 70 to 80% | 2,200 | 75.2% | 68.4% |
+| 60 to 70% | 2,184 | 65.0% | 60.0% |
+| 50 to 60% | 2,199 | 55.0% | 53.0% |
+| Under 50% | 967 | 45.9% | 45.5% |
 
 The average gap, weighted by group size, is 4.0 points. It was 13.9 points
 before calibration, when 5,517 tweets were scored at 90% or more and 82.1% of

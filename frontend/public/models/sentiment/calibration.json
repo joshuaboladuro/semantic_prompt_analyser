@@ -16,16 +16,16 @@
     {
       "from": 0.5,
       "to": 0.6,
-      "examples": 1366,
+      "examples": 1367,
       "claimed": 0.5494,
-      "right": 0.5007
+      "right": 0.5004
     },
     {
       "from": 0.6,
       "to": 0.7,
       "examples": 1413,
       "claimed": 0.6503,
-      "right": 0.5159
+      "right": 0.5152
     },
     {
       "from": 0.7,
@@ -37,9 +37,9 @@
     {
       "from": 0.8,
       "to": 0.9,
-      "examples": 2065,
+      "examples": 2064,
       "claimed": 0.8532,
-      "right": 0.66
+      "right": 0.6604
     },
     {
       "from": 0.9,
@@ -55,28 +55,28 @@
       "to": 0.5,
       "examples": 967,
       "claimed": 0.4593,
-      "right": 0.456
+      "right": 0.455
     },
     {
       "from": 0.5,
       "to": 0.6,
-      "examples": 2198,
+      "examples": 2199,
       "claimed": 0.5496,
-      "right": 0.53
+      "right": 0.5298
     },
     {
       "from": 0.6,
       "to": 0.7,
-      "examples": 2183,
+      "examples": 2184,
       "claimed": 0.6503,
-      "right": 0.5996
+      "right": 0.5998
     },
     {
       "from": 0.7,
       "to": 0.8,
-      "examples": 2202,
+      "examples": 2200,
       "claimed": 0.7519,
-      "right": 0.6839
+      "right": 0.6841
     },
     {
       "from": 0.8,

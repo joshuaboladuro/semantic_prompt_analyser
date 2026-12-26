@@ -13,7 +13,7 @@ test("lists every confidence band with how often it was right, surest first", ()
     "70 to 80%68.4%",
     "60 to 70%60.0%",
     "50 to 60%53.0%",
-    "Under 50%45.6%",
+    "Under 50%45.5%",
   ]);
 });
 
