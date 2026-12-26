@@ -54,6 +54,15 @@ test.each(["Review Date", "date_posted", "reviewTime"])("reads the dates under %
   expect(dates).toEqual({ column: header, days: ["2026-10-05"] });
 });
 
+test("takes a survey question above a column of scores for a header", () => {
+  const loaded = messagesFromCsv(
+    "How likely are you to recommend us?,Please say why you gave this score\n9,Quick and friendly\n2,\n,Cold food\n",
+  );
+
+  expect(loaded.messages).toEqual(["Quick and friendly", "Cold food"]);
+  expect(loaded.column).toBe("Please say why you gave this score");
+});
+
 test("reads the column with the most words when there is no header", () => {
   const csv = "1,Loved it so much,5\n2,My comment is that it never worked,1\n";
 
