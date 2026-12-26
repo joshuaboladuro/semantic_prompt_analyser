@@ -19,6 +19,13 @@ test("treats a change of capital letter or punctuation as the same word", () => 
   expect(countChanged(diff.after)).toBe(0);
 });
 
+test("treats a curly apostrophe and a straight one as the same word", () => {
+  const diff = diffWords("I don't like it", "I don’t like it");
+
+  expect(countChanged(diff.before)).toBe(0);
+  expect(countChanged(diff.after)).toBe(0);
+});
+
 test("only marks one copy when a repeated word is removed once", () => {
   const diff = diffWords("very very late", "very late");
 

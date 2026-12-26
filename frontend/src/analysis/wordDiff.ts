@@ -51,8 +51,11 @@ function markChanged(tokens: Token[], kept: Set<number>): DiffToken[] {
   }));
 }
 
+/** Phones type a curly apostrophe and laptops a straight one, so "don’t" and "don't" count as one word. */
 function wordsOf(tokens: Token[]): string[] {
-  return tokens.filter((token) => token.isWord).map((token) => token.text.toLowerCase());
+  return tokens
+    .filter((token) => token.isWord)
+    .map((token) => token.text.toLowerCase().replaceAll("’", "'"));
 }
 
 /** Marks the words that were taken out of the first text and the words that were put into the second. */
