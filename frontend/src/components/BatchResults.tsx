@@ -6,6 +6,7 @@ import { BatchTable } from "./BatchTable";
 import { Card } from "./Card";
 import { EmojiNote } from "./EmojiNote";
 import { LanguageNote } from "./LanguageNote";
+import { LongTextNote } from "./LongTextNote";
 import { Meter } from "./Meter";
 import { ScoreLegend } from "./ScoreLegend";
 import { ScoreRing } from "./ScoreRing";
@@ -24,7 +25,8 @@ export function BatchResults({ results, actions }: Props) {
   const { total, counts, shares } = summarise(results);
   const [active, setActive] = usePointed<Label>();
   const emotions = countEmotions(results).slice(0, EMOTIONS_SHOWN);
-  const foreign = useMemo(() => results.filter(({ text }) => looksForeign(text)).length, [results]);
+  const texts = useMemo(() => results.map(({ text }) => text), [results]);
+  const foreign = useMemo(() => texts.filter(looksForeign).length, [texts]);
 
   return (
     <Card aria-label="Batch results">
@@ -69,7 +71,8 @@ export function BatchResults({ results, actions }: Props) {
           )}
         </div>
         <LanguageNote foreign={foreign} total={total} />
-        <EmojiNote texts={results.map(({ text }) => text)} />
+        <EmojiNote texts={texts} />
+        <LongTextNote texts={texts} />
       </Section>
 
       <BatchTable results={results} counts={counts} />

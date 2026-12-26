@@ -8,7 +8,7 @@ from collections import Counter
 from .breakdown import Breakdown, worst_group_line
 from .models import LABELS
 from .percent import format_tenths, share_tenths
-from .report import Scored, language_note
+from .report import Scored, language_note, long_text_note
 from .themes import theme_names
 
 EMOTIONS_LISTED = 5
@@ -127,14 +127,14 @@ def markdown_report(
     breakdown: Breakdown | None = None,
 ) -> str:
     """Write the batch up as Markdown, leaving out any section there is nothing to say in."""
-    note = language_note(results)
+    notes = filter(None, (language_note(results), long_text_note(results)))
     sections = [
         [
             "# Sentiment report",
             "",
             f"{_count_of(len(results))} scored. "
             "Each one counts under its highest of positive, neutral and negative.",
-            *(["", note] if note else []),
+            *(line for note in notes for line in ("", note)),
         ],
         _split_section(results),
         _emotion_section(results),

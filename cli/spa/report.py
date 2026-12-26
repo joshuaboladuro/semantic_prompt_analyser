@@ -21,6 +21,8 @@ CSV_HEADER = [
 EXTRA_COLUMNS = ("date", "theme")
 HIGHLIGHTS = 3
 PREVIEW_LENGTH = 80
+# The models stop after 512 tokens, and English runs to about four characters a token.
+CHARACTERS_READ = 2000
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,20 @@ def language_note(results: list[Scored]) -> str | None:
     if foreign == 0:
         return None
     return f"{foreign} of {len(results)} may not be in English, where the scores are close to a guess."
+
+
+def runs_past_the_models(text: str) -> bool:
+    return len(text) > CHARACTERS_READ
+
+
+def long_text_note(results: list[Scored]) -> str | None:
+    """Says so when some messages are so long that the models only read the start of them."""
+    long = sum(runs_past_the_models(result.text) for result in results)
+    if long == 0:
+        return None
+    return (
+        f"{long} of {len(results)} ran past about 2,000 characters, where the models stop reading."
+    )
 
 
 def to_row(result: Scored) -> list[str]:
@@ -84,8 +100,9 @@ def summarise(results: list[Scored]) -> str:
     for label, tenths in zip(LABELS, shares, strict=True):
         lines.append(f"  {label:<9}{counts[label]:>6}  {format_tenths(tenths):>5}%")
 
-    if note := language_note(results):
-        lines += ["", note]
+    for note in (language_note(results), long_text_note(results)):
+        if note:
+            lines += ["", note]
 
     emotions = Counter(result.emotion.label for result in results if result.emotion)
     if emotions:

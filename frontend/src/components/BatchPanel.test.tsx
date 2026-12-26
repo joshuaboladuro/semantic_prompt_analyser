@@ -406,6 +406,23 @@ test("counts the messages that are not in English", async () => {
   expect(await screen.findByText("1 of 2 messages may not be in English.")).toBeTruthy();
 });
 
+test("says when a message is too long to be read to the end", async () => {
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
+
+  type(`Loved it\n${"Loved it to bits. ".repeat(200)}`);
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 2 messages" }));
+
+  expect(await screen.findByText("1 of 2 messages is very long.")).toBeTruthy();
+});
+
 test("opens on the made up examples and says so", async () => {
   const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
   render(

@@ -176,3 +176,10 @@ def test_warns_that_another_language_is_not_scored_well(
 ) -> None:
     assert main(["--text", "C'est vraiment nul, je ne reviendrai jamais."]) == 0
     assert "This may not be in English" in capsys.readouterr().out
+
+
+def test_says_when_a_message_is_too_long_to_read_to_the_end(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["--text", "Still waiting. " * 200]) == 0
+    assert "This is very long" in capsys.readouterr().out
