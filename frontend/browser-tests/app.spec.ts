@@ -30,6 +30,22 @@ test("scores each message with three shares that add up to 100", async ({ page }
   }
 });
 
+test("copies a link when the browser refuses the clipboard API", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException("", "NotAllowedError"));
+  });
+  await page.goto("/");
+  const box = page.getByLabel("Text to analyse");
+  await box.fill("Lovely");
+
+  await page.getByRole("button", { name: "Copy link to this result" }).click();
+  await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+
+  await box.press("ControlOrMeta+a");
+  await box.press("ControlOrMeta+v");
+  await expect(box).toHaveValue(/#text=Lovely$/);
+});
+
 test("opens Batch on the example messages, already scored", async ({ page }) => {
   await page.goto("/");
   const batch = await openTab(page, "Batch");

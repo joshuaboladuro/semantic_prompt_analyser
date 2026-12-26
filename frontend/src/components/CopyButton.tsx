@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, Copy, type LucideIcon } from "lucide-react";
+import { Check, Copy, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ICON_BUTTON, QUIET_BUTTON } from "./buttonStyle";
+import { copyText } from "./copyText";
 
 const CONFIRMATION_MS = 2000;
+const FAILED = "Could not copy";
 
 interface Props {
   /** Read when the button is pressed, so the value can depend on the page as it is then. */
@@ -16,29 +18,30 @@ interface Props {
 }
 
 export function CopyButton({ value, label, copiedLabel, icon, iconOnly = false }: Props) {
-  const [copied, setCopied] = useState(false);
+  const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), CONFIRMATION_MS);
+    if (!outcome) return;
+    const timer = setTimeout(() => setOutcome(null), CONFIRMATION_MS);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [outcome]);
 
-  const copy = async () => {
-    await navigator.clipboard.writeText(value());
-    setCopied(true);
-  };
+  const copy = async () => setOutcome((await copyText(value())) ? "copied" : "failed");
 
-  const Icon = copied ? Check : (icon ?? Copy);
+  const { Icon, name } = {
+    copied: { Icon: Check, name: copiedLabel },
+    failed: { Icon: X, name: FAILED },
+    waiting: { Icon: icon ?? Copy, name: label },
+  }[outcome ?? "waiting"];
   return (
     <button
       type="button"
       onClick={copy}
-      title={iconOnly ? label : undefined}
+      title={iconOnly ? name : undefined}
       className={iconOnly ? ICON_BUTTON : QUIET_BUTTON}
     >
       <Icon size={16} aria-hidden />
-      <span className={iconOnly ? "sr-only" : ""}>{copied ? copiedLabel : label}</span>
+      <span className={iconOnly ? "sr-only" : ""}>{name}</span>
     </button>
   );
 }
