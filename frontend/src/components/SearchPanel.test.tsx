@@ -162,6 +162,9 @@ test("reads the made up examples and searches them in one press", async () => {
   expect((screen.getByLabelText("Search by meaning") as HTMLInputElement).value).toBe(
     "late delivery",
   );
+
+  typeMessages("My own message");
+  expect((screen.getByLabelText("Search by meaning") as HTMLInputElement).value).toBe("");
 });
 
 test("reports a failure to read the messages", async () => {

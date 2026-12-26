@@ -71,6 +71,8 @@ export function SearchPanel({
     setNote(null);
     onIndex(null);
     setShown(HITS_PER_PAGE);
+    // The opening search is about the examples, so it goes when they do.
+    if (input === EXAMPLE_INPUT) setQuery("");
   };
 
   const loadFile = async (file: File) => {
