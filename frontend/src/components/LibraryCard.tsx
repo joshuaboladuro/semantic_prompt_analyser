@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useState } from "react";
+import { clip } from "@/analysis/clip";
 import { messagesFromFile } from "@/analysis/loadFile";
 import { MAX_PASSAGES, type Library } from "@/library/useLibrary";
 import { BUTTON, ICON_BUTTON, QUIET_BUTTON } from "./buttonStyle";
@@ -19,7 +20,7 @@ const EXAMPLE_NAME = "Made up shop reviews";
  */
 export function nameFor(text: string, taken: string[]): string {
   const [firstLine] = text.trim().split("\n");
-  const start = firstLine.length > 40 ? `${firstLine.slice(0, 40).trimEnd()}...` : firstLine;
+  const start = firstLine.length > 40 ? `${clip(firstLine, 40).trimEnd()}...` : firstLine;
   let name = start;
   for (let copy = 2; taken.includes(name); copy++) name = `${start} (${copy})`;
   return name;

@@ -30,3 +30,10 @@ test("cuts text that has no sentence ends", () => {
 
   expect(passages.map((passage) => passage.length)).toEqual([600, 600, 10]);
 });
+
+test("never cuts an emoji in half", () => {
+  const passages = splitIntoPassages("x" + "😍".repeat(MAX_PASSAGE_LENGTH));
+
+  expect(passages.every((passage) => passage.isWellFormed())).toBe(true);
+  expect(passages.join("")).toBe("x" + "😍".repeat(MAX_PASSAGE_LENGTH));
+});

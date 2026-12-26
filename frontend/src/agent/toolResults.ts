@@ -1,6 +1,7 @@
 import type { MemoryHit, PassageHit } from "@/library/store";
 import type { BatchSummary } from "@/analysis/batch";
 import { FOLLOWS_FROM } from "@/analysis/claim";
+import { clip } from "@/analysis/clip";
 import { describeChange } from "@/analysis/compare";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
@@ -25,7 +26,7 @@ const QUOTE_LENGTH = 120;
 export const LOST_POINT = "the second version may no longer say what the first one does";
 
 export function quote(text: string): string {
-  const clipped = text.length > QUOTE_LENGTH ? `${text.slice(0, QUOTE_LENGTH - 3)}...` : text;
+  const clipped = text.length > QUOTE_LENGTH ? `${clip(text, QUOTE_LENGTH - 3)}...` : text;
   return `"${clipped}"`;
 }
 
@@ -149,5 +150,5 @@ export function describeMemories(hits: MemoryHit[]): string {
 
 /** The route refuses a tool result longer than its text limit, so long ones are cut short. */
 export function fitResult(result: string): string {
-  return result.length > MAX_TEXT_LENGTH ? `${result.slice(0, MAX_TEXT_LENGTH - 3)}...` : result;
+  return result.length > MAX_TEXT_LENGTH ? `${clip(result, MAX_TEXT_LENGTH - 3)}...` : result;
 }
