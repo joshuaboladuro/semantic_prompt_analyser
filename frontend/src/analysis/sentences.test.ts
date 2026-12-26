@@ -54,12 +54,34 @@ test("splits sentences typed without capital letters", () => {
   ]);
 });
 
+test("splits sentences with the space between them left out", () => {
+  expect(splitSentences("Love it.Would buy again!Fast delivery.It's great")).toEqual([
+    "Love it.",
+    "Would buy again!",
+    "Fast delivery.",
+    "It's great",
+  ]);
+});
+
+test("does not split inside a web address or a file name", () => {
+  for (const sentence of [
+    "I booked it on Booking.Com and Amazon.co.uk",
+    "It needs Node.JS and report.PDF to work",
+    "See www.shop.com for the rest",
+  ]) {
+    expect(splitSentences(sentence)).toEqual([sentence]);
+  }
+});
+
 test("does not split after a short form or a pause", () => {
   for (const sentence of [
     "Bring snacks, drinks etc. for the trip",
     "Some rooms, e.g. the attic, were cold",
     "It opens at 9 a.m. most days",
     "Well... it was fine I suppose",
+    "Man United vs. Arsenal was dull",
+    "A big brand, e.g. Apple, would refund me",
+    "Mt. Fuji was the best part",
   ]) {
     expect(splitSentences(sentence)).toEqual([sentence]);
   }
