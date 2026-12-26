@@ -1,5 +1,6 @@
 import { Smile } from "lucide-react";
-import { hasEmoji, hasWords } from "@/analysis/emoji";
+import { hasEmoji } from "@/analysis/emoji";
+import { hasWords } from "@/analysis/normalise";
 import { Notice } from "./Notice";
 
 /** Says so when messages use emoji, or have no words at all, since the models only read words. */
