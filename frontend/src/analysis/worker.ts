@@ -143,18 +143,22 @@ async function embed(texts: string[], stillWanted: StillWanted): Promise<number[
   );
 }
 
-async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]> {
+async function shareLabels(
+  texts: string[],
+  groups: LabelGroup[],
+  stillWanted: StillWanted,
+): Promise<number[][][]> {
   const label = await labeller();
-  const shares: number[][][] = [];
-  for (const text of texts) {
-    const perGroup: number[][] = [];
-    for (const { labels, template } of groups) {
-      const ranked = await label(readable(text), labels, { hypothesis_template: template });
-      perGroup.push(inAskedOrder(labels, ranked as RankedLabels));
-    }
-    shares.push(perGroup);
-  }
-  return shares;
+  const shareGroups = (text: string) =>
+    eachAlone(
+      groups,
+      async ({ labels, template }) => {
+        const ranked = await label(readable(text), labels, { hypothesis_template: template });
+        return inAskedOrder(labels, ranked as RankedLabels);
+      },
+      stillWanted,
+    );
+  return eachAlone(texts, shareGroups, stillWanted);
 }
 
 interface TaskInput {
@@ -186,7 +190,7 @@ const TASKS: { [T in Task]: TaskRunner<T> } = {
     return embeddings.map((embedding) => scoreEmotions(embedding, emotionHead));
   },
   embed: ({ texts, stillWanted }) => embed(texts, stillWanted),
-  labels: ({ texts, groups }) => shareLabels(texts, groups),
+  labels: ({ texts, groups, stillWanted }) => shareLabels(texts, groups, stillWanted),
   themes: async ({ vectors }) => groupByMeaning(vectors),
 };
 

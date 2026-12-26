@@ -21,7 +21,7 @@ export interface AnalysisClient {
   classify(texts: string[], signal?: AbortSignal): Promise<Scores[]>;
   readEmotions(texts: string[], signal?: AbortSignal): Promise<Emotion[][]>;
   embed(texts: string[]): Promise<number[][]>;
-  shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]>;
+  shareLabels(texts: string[], groups: LabelGroup[], signal?: AbortSignal): Promise<number[][][]>;
   /** Clusters and maps embeddings in the worker, so a large batch cannot freeze the page. */
   groupByMeaning(vectors: number[][]): Promise<Grouping>;
   dispose(): void;
@@ -140,7 +140,7 @@ export function createAnalysisClient(
     classify: (texts, signal) => run("classify", texts, { signal }),
     readEmotions: (texts, signal) => run("emotions", texts, { signal }),
     embed: (texts) => run("embed", texts),
-    shareLabels: (texts, groups) => run("labels", texts, { groups }),
+    shareLabels: (texts, groups, signal) => run("labels", texts, { groups, signal }),
     groupByMeaning: (vectors) => run("themes", [], { vectors }),
     dispose() {
       failAll(new Error("The analysis worker was stopped."));

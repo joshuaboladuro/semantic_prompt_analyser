@@ -25,7 +25,11 @@ test("reads the built in groups once requested", async () => {
   act(() => result.current.request());
 
   await waitFor(() => expect(result.current.readings).not.toBeNull());
-  expect(shareLabels).toHaveBeenCalledWith(["where is my order?"], BUILT_IN_GROUPS);
+  expect(shareLabels).toHaveBeenCalledWith(
+    ["where is my order?"],
+    BUILT_IN_GROUPS,
+    expect.any(AbortSignal),
+  );
   expect(result.current.readings?.map((reading) => reading.name)).toEqual([
     "Intent",
     "Topic",
@@ -52,4 +56,20 @@ test("adds a group for the visitor's own labels", async () => {
       { label: "tracking", tenths: 0 },
     ],
   });
+});
+
+test("stops reading a text once it has been replaced", () => {
+  const signals: (AbortSignal | undefined)[] = [];
+  const shareLabels = (_texts: string[], _groups: LabelGroup[], signal?: AbortSignal) => {
+    signals.push(signal);
+    return new Promise<number[][][]>(() => {});
+  };
+  const { result, rerender } = renderHook(({ text }) => useLabels(text, shareLabels), {
+    initialProps: { text: "where is my order?" },
+  });
+  act(() => result.current.request());
+
+  rerender({ text: "where is my refund?" });
+
+  expect(signals.map((signal) => signal?.aborted)).toEqual([true, false]);
 });

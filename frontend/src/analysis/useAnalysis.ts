@@ -55,8 +55,8 @@ export function useAnalysis() {
     [client],
   );
   const shareLabels = useCallback(
-    (texts: string[], groups: LabelGroup[]): Promise<number[][][]> =>
-      client?.shareLabels(texts, groups) ?? notStarted(),
+    (texts: string[], groups: LabelGroup[], signal?: AbortSignal): Promise<number[][][]> =>
+      client?.shareLabels(texts, groups, signal) ?? notStarted(),
     [client],
   );
 
