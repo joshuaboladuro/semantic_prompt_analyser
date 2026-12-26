@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { summarise, type BatchResult } from "@/analysis/batch";
 import type { Grouping } from "@/analysis/grouping";
-import type { Projection } from "@/analysis/projection";
 import { buildIndex } from "@/analysis/search";
 import {
   MIN_THEME_SIZE,
@@ -24,16 +23,21 @@ const INFO = `Messages are grouped by the average cosine similarity between thei
 export interface ThemePanelProps {
   results: BatchResult[];
   /** Null until the messages have been grouped. */
-  themes: Theme[] | null;
-  onThemes: (themes: Theme[]) => void;
+  grouping: Grouping | null;
+  onGrouping: (grouping: Grouping) => void;
   embed: (texts: string[]) => Promise<number[][]>;
   groupByMeaning: (embeddings: number[][]) => Promise<Grouping>;
 }
 
-export function ThemePanel({ results, themes, onThemes, embed, groupByMeaning }: ThemePanelProps) {
+export function ThemePanel({
+  results,
+  grouping,
+  onGrouping,
+  embed,
+  groupByMeaning,
+}: ThemePanelProps) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [projection, setProjection] = useState<Projection | null>(null);
 
   const messages = results.map((result) => result.text);
 
@@ -42,9 +46,7 @@ export function ThemePanel({ results, themes, onThemes, embed, groupByMeaning }:
     setDone(0);
     try {
       const { embeddings } = await buildIndex(messages, embed, setDone);
-      const grouping = await groupByMeaning(embeddings);
-      setProjection(grouping.projection);
-      onThemes(grouping.themes);
+      onGrouping(await groupByMeaning(embeddings));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be grouped.");
     } finally {
@@ -55,16 +57,14 @@ export function ThemePanel({ results, themes, onThemes, embed, groupByMeaning }:
   return (
     <Card aria-label="Themes">
       <Section title="Themes" info={INFO}>
-        {themes ? (
+        {grouping ? (
           <>
-            <ThemeList themes={themes} results={results} />
-            {projection && (
-              <MessageMap
-                results={results}
-                projection={projection}
-                themeOf={themeOfEachMessage(messages, themes)}
-              />
-            )}
+            <ThemeList themes={grouping.themes} results={results} />
+            <MessageMap
+              results={results}
+              projection={grouping.projection}
+              themeOf={themeOfEachMessage(messages, grouping.themes)}
+            />
           </>
         ) : (
           <div className="mt-3 flex flex-wrap items-center gap-4">

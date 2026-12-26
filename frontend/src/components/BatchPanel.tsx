@@ -9,8 +9,9 @@ import {
 } from "@/analysis/batch";
 import { besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { breakDown } from "@/analysis/breakdown";
+import type { Grouping } from "@/analysis/grouping";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
-import { MIN_THEME_SIZE, type Theme } from "@/analysis/themes";
+import { MIN_THEME_SIZE } from "@/analysis/themes";
 import { buildTimeline } from "@/analysis/timeline";
 import { BatchDownloads } from "./BatchDownloads";
 import { BatchProgress } from "./BatchProgress";
@@ -29,7 +30,10 @@ interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMea
 export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Props) {
   const [input, setInput] = useState("");
   const [results, setResults] = useState<BatchResult[] | null>(null);
-  const [themes, setThemes] = useState<Theme[] | null>(null);
+  /** Kept with the results it was found in, because grouping can finish after they are replaced. */
+  const [grouped, setGrouped] = useState<{ results: BatchResult[]; grouping: Grouping } | null>(
+    null,
+  );
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
@@ -45,6 +49,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
   const running = done !== null;
+  const grouping = grouped && grouped.results === results ? grouped.grouping : null;
   const timeline = useMemo(
     () => (results && scoredBeside.days ? buildTimeline(results, scoredBeside.days) : null),
     [results, scoredBeside],
@@ -60,7 +65,6 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     setFileNote(null);
     setBeside(itsBeside);
     setResults(null);
-    setThemes(null);
     setScoredBeside(NOTHING_BESIDE);
     setStoppedShortOf(null);
   };
@@ -79,8 +83,6 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   const run = async (texts: string[], itsBeside: Beside) => {
     setError(null);
     setDone(0);
-    // Themes only describe the results they were found in.
-    setThemes(null);
     setStoppedShortOf(null);
     stopper.current = new AbortController();
     try {
@@ -180,7 +182,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
               results={results}
               days={scoredBeside.days}
               columns={scoredBeside.columns}
-              themes={themes}
+              themes={grouping?.themes ?? null}
               timeline={timeline}
               breakdown={breakdown}
             />
@@ -198,8 +200,8 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
       {results && results.length >= MIN_THEME_SIZE && (
         <ThemePanel
           results={results}
-          themes={themes}
-          onThemes={setThemes}
+          grouping={grouping}
+          onGrouping={(found) => setGrouped({ results, grouping: found })}
           embed={embed}
           groupByMeaning={groupByMeaning}
         />
