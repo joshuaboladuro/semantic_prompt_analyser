@@ -12,15 +12,19 @@ import { useSearch } from "@/analysis/useSearch";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { ExampleChips } from "./ExampleChips";
-import { EXAMPLE_MESSAGES, EXAMPLE_SEARCHES } from "./examples";
+import { EXAMPLE_MESSAGES, EXAMPLE_SEARCHES, EXAMPLES_NOTE } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { SearchHits } from "./SearchHits";
 import { SearchMatches } from "./SearchMatches";
 import { UploadButton } from "./UploadButton";
+import { useFirstOpen } from "./useFirstOpen";
 
 const HITS_PER_PAGE = 5;
+const EXAMPLE_INPUT = EXAMPLE_MESSAGES.join("\n");
 
 interface Props {
+  /** Whether this tab is showing and the model is ready for its examples. */
+  open?: boolean;
   embed: (texts: string[]) => Promise<number[][]>;
   classify: (texts: string[]) => Promise<Scores[]>;
   /** The box and its index are held by the app, so the Chat tab can fill and search them too. */
@@ -32,10 +36,19 @@ interface Props {
   onIndex: (index: SearchIndex | null) => void;
 }
 
-export function SearchPanel({ embed, classify, input, beside, onInput, index, onIndex }: Props) {
+export function SearchPanel({
+  open = false,
+  embed,
+  classify,
+  input,
+  beside,
+  onInput,
+  index,
+  onIndex,
+}: Props) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [fileNote, setFileNote] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(HITS_PER_PAGE);
   const [minimum, setMinimum] = useState(DEFAULT_MINIMUM);
@@ -55,7 +68,7 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
   // An index only matches the messages it was built from, so any edit throws it away.
   const replaceInput = (text: string, itsBeside = NOTHING_BESIDE) => {
     onInput(text, itsBeside);
-    setFileNote(null);
+    setNote(null);
     onIndex(null);
     setShown(HITS_PER_PAGE);
   };
@@ -66,7 +79,7 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
       const loaded = await messagesFromFile(file);
       replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
       // Search only uses the messages, so the note leaves out what came beside them.
-      setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
+      setNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The file could not be read.");
     }
@@ -85,10 +98,14 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
   };
 
   const runExamples = () => {
-    replaceInput(EXAMPLE_MESSAGES.join("\n"));
+    replaceInput(EXAMPLE_INPUT);
+    setNote(EXAMPLES_NOTE);
     setQuery(EXAMPLE_SEARCHES[0].text);
     run(EXAMPLE_MESSAGES, NOTHING_BESIDE);
   };
+  useFirstOpen(open, () => {
+    if (!input) runExamples();
+  });
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
@@ -96,6 +113,9 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
         <textarea
           value={input}
           onChange={(event) => replaceInput(event.target.value)}
+          onFocus={(event) => {
+            if (input === EXAMPLE_INPUT) event.target.select();
+          }}
           placeholder="Paste one message per line, then search them by meaning..."
           rows={9}
           readOnly={running}
@@ -133,9 +153,9 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
             : `Up to ${MAX_MESSAGES}, one per line. Read in your browser, never uploaded.`}
         </p>
-        {fileNote && (
+        {note && (
           <p role="status" className="text-sm text-soft">
-            {fileNote}
+            {note}
           </p>
         )}
         {error && (

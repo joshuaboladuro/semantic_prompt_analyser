@@ -21,7 +21,8 @@ export function ScoreLegend({ scores, active = null, onActive, detail }: Props) 
       {LABELS.map((label) => (
         <div
           key={label}
-          onPointerEnter={() => onActive?.(label)}
+          // Not on enter, which also fires when a result appears under a pointer nobody has moved.
+          onPointerMove={() => onActive?.(label)}
           onPointerLeave={() => onActive?.(null)}
           className={`-mx-2 flex items-center gap-2.5 rounded-lg px-2 transition ${
             active === label ? "bg-sunken" : ""

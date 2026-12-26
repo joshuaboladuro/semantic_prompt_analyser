@@ -39,7 +39,7 @@ export function ScoreRing({ scores, active = null, onActive, children }: Props) 
                 stroke={LABEL_STYLE[label].color}
                 strokeWidth={active === label ? 18 : 13}
                 opacity={active && active !== label ? 0.3 : 1}
-                onPointerEnter={() => onActive?.(label)}
+                onPointerMove={() => onActive?.(label)}
                 onPointerLeave={() => onActive?.(null)}
                 pathLength={TENTHS_IN_WHOLE}
                 strokeDasharray={`${tenths[label]} ${TENTHS_IN_WHOLE}`}

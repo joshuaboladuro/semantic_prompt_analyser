@@ -30,11 +30,9 @@ test("scores each message with three shares that add up to 100", async ({ page }
   }
 });
 
-test("scores the example messages as a batch", async ({ page }) => {
+test("opens Batch on the example messages, already scored", async ({ page }) => {
   await page.goto("/");
   const batch = await openTab(page, "Batch");
-
-  await batch.getByRole("button", { name: "Examples" }).click();
 
   await expect(batch.getByRole("row").nth(10)).toContainText("%");
 });
@@ -53,6 +51,8 @@ test("keeps a long chart over time inside the page", async ({ page }) => {
   const batch = await openTab(page, "Batch");
   const rows = ["2026-10-05,Loved it", "2026-10-14,Never again"];
 
+  // The examples are scored first, and a file cannot be added until that is done.
+  await expect(batch.getByRole("row").nth(10)).toContainText("%");
   await batch.locator("input[type=file]").setInputFiles({
     name: "reviews.csv",
     mimeType: "text/csv",

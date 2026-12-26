@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { emotionLine, inShort, labelLine, sentimentLine } from "./inShort";
+import { clashLine, emotionLine, inShort, labelLine, sentimentLine } from "./inShort";
 import type { GroupReading } from "./labels";
 
 const CLEARLY_NEGATIVE = { positive: 0.02, neutral: 0.08, negative: 0.9 };
@@ -39,6 +39,35 @@ test("names up to two emotions the model counts as present, strongest first", ()
 
 test("does not name an emotion that is below its threshold", () => {
   expect(emotionLine([{ label: "anger", score: 0.3, detected: false }])).toBe("No clear emotion.");
+});
+
+test("says so when the clearest emotion contradicts the score", () => {
+  const joy = { label: "joy", score: 0.415, detected: true };
+
+  expect(clashLine(CLEARLY_NEGATIVE, [joy])).toBe(
+    "A negative score and joy do not go together, so one of them may be a misreading.",
+  );
+});
+
+test.each([
+  ["fits the score", { label: "anger", score: 0.5, detected: true }],
+  ["can go either way", { label: "surprise", score: 0.5, detected: true }],
+  ["is below its threshold", { label: "joy", score: 0.1, detected: false }],
+])("finds no contradiction when the emotion %s", (_, emotion) => {
+  expect(clashLine(CLEARLY_NEGATIVE, [emotion])).toBeNull();
+});
+
+test("leaves a contradiction to the sentences when they already disagree", () => {
+  const emotions = [{ label: "joy", score: 0.415, detected: true }];
+
+  const lines = inShort({
+    scores: CLEARLY_NEGATIVE,
+    sentencesDisagree: true,
+    emotions,
+    labels: null,
+  });
+
+  expect(lines).toHaveLength(2);
 });
 
 test("gives two labels when neither clearly fits better", () => {

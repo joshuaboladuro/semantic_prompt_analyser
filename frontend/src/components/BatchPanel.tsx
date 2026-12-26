@@ -18,16 +18,22 @@ import { BatchProgress } from "./BatchProgress";
 import { BatchResults } from "./BatchResults";
 import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE } from "./examples";
+import { EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE, EXAMPLES_NOTE } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { GroupSplit } from "./GroupSplit";
 import { OverTime } from "./OverTime";
 import { ThemePanel, type ThemePanelProps } from "./ThemePanel";
 import { UploadButton } from "./UploadButton";
+import { useFirstOpen } from "./useFirstOpen";
 
-interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {}
+const EXAMPLE_INPUT = EXAMPLE_REVIEWS.join("\n");
 
-export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Props) {
+interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {
+  /** Whether this tab is showing and the model is ready for its examples. */
+  open?: boolean;
+}
+
+export function BatchPanel({ open = false, classify, readEmotions, embed, groupByMeaning }: Props) {
   const [input, setInput] = useState("");
   const [results, setResults] = useState<BatchResult[] | null>(null);
   /** Kept with the results it was found in, because grouping can finish after they are replaced. */
@@ -36,7 +42,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   );
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [fileNote, setFileNote] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   /** What came beside the messages in the box, until the box is edited and they no longer line up. */
   const [beside, setBeside] = useState(NOTHING_BESIDE);
   /** What came beside the messages that were scored, which outlives later edits to the box. */
@@ -62,7 +68,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
 
   const replaceInput = (text: string, itsBeside = NOTHING_BESIDE) => {
     setInput(text);
-    setFileNote(null);
+    setNote(null);
     setBeside(itsBeside);
     setResults(null);
     setScoredBeside(NOTHING_BESIDE);
@@ -74,7 +80,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     try {
       const loaded = await messagesFromFile(file);
       replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
-      setFileNote(describeLoad(file.name, loaded));
+      setNote(describeLoad(file.name, loaded));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The file could not be read.");
     }
@@ -103,9 +109,13 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   };
 
   const runExamples = () => {
-    replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLE_REVIEWS_BESIDE);
+    replaceInput(EXAMPLE_INPUT, EXAMPLE_REVIEWS_BESIDE);
+    setNote(EXAMPLES_NOTE);
     run(EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE);
   };
+  useFirstOpen(open, () => {
+    if (!input) runExamples();
+  });
 
   return (
     <div className="space-y-5">
@@ -114,8 +124,11 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           value={input}
           onChange={(event) => {
             setInput(event.target.value);
-            setFileNote(null);
+            setNote(null);
             setBeside(NOTHING_BESIDE);
+          }}
+          onFocus={(event) => {
+            if (input === EXAMPLE_INPUT) event.target.select();
           }}
           placeholder={
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
@@ -156,9 +169,9 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
             onStop={() => stopper.current?.abort()}
           />
         )}
-        {fileNote && (
+        {note && (
           <p role="status" className="text-sm text-soft">
-            {fileNote}
+            {note}
           </p>
         )}
         {results && stoppedShortOf && (

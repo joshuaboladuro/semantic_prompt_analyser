@@ -14,6 +14,7 @@ import { useSameClaim } from "@/analysis/useSameClaim";
 import { useSimilarity } from "@/analysis/useSimilarity";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
+import { ChangeTrack } from "./ChangeTrack";
 import { ClaimCheck } from "./ClaimCheck";
 import { EmojiNote } from "./EmojiNote";
 import { EXAMPLE_PAIR } from "./examples";
@@ -23,9 +24,12 @@ import { LanguageNote } from "./LanguageNote";
 import { Meter } from "./Meter";
 import { ResultCard } from "./ResultCard";
 import { Section } from "./Section";
+import { useFirstOpen } from "./useFirstOpen";
 import { VersionDiff } from "./VersionDiff";
 
 interface Props {
+  /** Whether this tab is the one showing. */
+  open?: boolean;
   classify: (texts: string[]) => Promise<Scores[]>;
   embed: (texts: string[]) => Promise<number[][]>;
   shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
@@ -34,7 +38,7 @@ interface Props {
 
 const MAX_LENGTH = 2000;
 
-export function ComparePanel({ classify, embed, shareLabels, labelStatus }: Props) {
+export function ComparePanel({ open = false, classify, embed, shareLabels, labelStatus }: Props) {
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const firstResult = useLiveSentiment(first, classify).result?.overall;
@@ -50,16 +54,29 @@ export function ComparePanel({ classify, embed, shareLabels, labelStatus }: Prop
     setFirst(EXAMPLE_PAIR.first);
     setSecond(EXAMPLE_PAIR.second);
   };
+  useFirstOpen(open, () => {
+    if (!first && !second) showExample();
+  });
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <Card className="space-y-6">
-          <CompareInput name="First version" value={first} onChange={setFirst} />
+          <CompareInput
+            name="First version"
+            value={first}
+            example={EXAMPLE_PAIR.first}
+            onChange={setFirst}
+          />
           {firstResult && <Version result={firstResult} />}
         </Card>
         <Card className="space-y-6">
-          <CompareInput name="Second version" value={second} onChange={setSecond} />
+          <CompareInput
+            name="Second version"
+            value={second}
+            example={EXAMPLE_PAIR.second}
+            onChange={setSecond}
+          />
           {secondResult && <Version result={secondResult} />}
         </Card>
       </div>
@@ -110,16 +127,21 @@ export function ComparePanel({ classify, embed, shareLabels, labelStatus }: Prop
 interface InputProps {
   name: string;
   value: string;
+  /** Replaced by the first key pressed, instead of being added to. */
+  example: string;
   onChange: (value: string) => void;
 }
 
-function CompareInput({ name, value, onChange }: InputProps) {
+function CompareInput({ name, value, example, onChange }: InputProps) {
   return (
     <label className="block">
       <span className="text-sm font-medium text-ink">{name}</span>
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onFocus={(event) => {
+          if (value === example) event.target.select();
+        }}
         placeholder="Type or paste a message..."
         rows={3}
         maxLength={MAX_LENGTH}
@@ -166,20 +188,29 @@ function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
           <th className="pb-2 text-right font-medium">Change</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-line tabular-nums text-soft">
-        {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
-          <tr key={label}>
-            <th className={`py-2 font-medium ${LABEL_STYLE[label].text}`}>
+      {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
+        <tbody key={label} className="border-t border-line tabular-nums text-soft">
+          <tr>
+            <th className={`pt-3 font-medium ${LABEL_STYLE[label].text}`}>
               {LABEL_STYLE[label].name}
             </th>
-            <td className="py-2 text-right">{formatTenths(beforeTenths)}</td>
-            <td className="py-2 text-right">{formatTenths(afterTenths)}</td>
-            <td className="py-2 text-right font-semibold text-ink">
+            <td className="pt-3 text-right">{formatTenths(beforeTenths)}</td>
+            <td className="pt-3 text-right">{formatTenths(afterTenths)}</td>
+            <td className="pt-3 text-right font-semibold text-ink">
               {formatPoints(changeTenths / 1000)}
             </td>
           </tr>
-        ))}
-      </tbody>
+          <tr aria-hidden>
+            <td colSpan={4} className="pt-1.5 pb-3">
+              <ChangeTrack
+                beforeTenths={beforeTenths}
+                afterTenths={afterTenths}
+                color={LABEL_STYLE[label].color}
+              />
+            </td>
+          </tr>
+        </tbody>
+      ))}
     </table>
   );
 }

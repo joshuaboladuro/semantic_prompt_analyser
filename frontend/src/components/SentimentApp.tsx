@@ -82,6 +82,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
         </ModePanel>
         <ModePanel mode="compare" active={mode}>
           <ComparePanel
+            open={mode === "compare"}
             classify={classify}
             embed={embed}
             shareLabels={shareLabels}
@@ -90,6 +91,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
         </ModePanel>
         <ModePanel mode="batch" active={mode}>
           <BatchPanel
+            open={mode === "batch" && status.phase === "ready"}
             classify={classify}
             readEmotions={readEmotions}
             embed={embed}
@@ -98,6 +100,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
         </ModePanel>
         <ModePanel mode="search" active={mode}>
           <SearchPanel
+            open={mode === "search" && embeddingStatus.phase === "ready"}
             embed={embed}
             classify={classify}
             input={searchInput}

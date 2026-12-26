@@ -71,6 +71,8 @@ export const EXAMPLE_REVIEWS = [
   "The box was crushed and the mug inside was in pieces.",
 ];
 
+export const EXAMPLES_NOTE = "These messages are made up. Paste your own over them.";
+
 const FIRST_EXAMPLE_DAY = Date.UTC(2026, 9, 5);
 const MS_IN_DAY = 86_400_000;
 

@@ -30,7 +30,7 @@ const row = (label: string) => screen.getByText(label).parentElement!;
 test("resting on a share picks it out on the ring until the pointer leaves", () => {
   const faded = renderMixed();
 
-  fireEvent.pointerEnter(row("Positive"));
+  fireEvent.pointerMove(row("Positive"));
   settle();
   expect(faded()).toBe(2);
 
@@ -44,7 +44,7 @@ test("sweeping across the shares changes nothing", () => {
 
   for (let sweep = 0; sweep < 10; sweep++) {
     for (const label of ["Positive", "Neutral", "Negative"]) {
-      fireEvent.pointerEnter(row(label));
+      fireEvent.pointerMove(row(label));
       act(() => vi.advanceTimersByTime(SETTLE_MS / 2));
       expect(faded()).toBe(0);
       fireEvent.pointerLeave(row(label));

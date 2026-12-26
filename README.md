@@ -73,7 +73,7 @@ The same example reviews over time, with their made up dates:
 
 Two versions of the same feedback in Compare, and a search by meaning over the made up example messages:
 
-![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, how close the two are in meaning and a check that says to read both again](docs/screenshots/compare.png)
+![A blunt and a kind version side by side, with a line for each label from its old share to its new one, the words taken out and put in, how close the two are in meaning and a check that says to read both again](docs/screenshots/compare.png)
 
 ![A search for billing problem that counts three close messages, all negative, above the five closest results with their similarity and sentiment](docs/screenshots/search.png)
 

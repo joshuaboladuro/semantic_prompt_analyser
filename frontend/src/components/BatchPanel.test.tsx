@@ -405,3 +405,22 @@ test("counts the messages that are not in English", async () => {
 
   expect(await screen.findByText("1 of 2 messages may not be in English.")).toBeTruthy();
 });
+
+test("opens on the made up examples and says so", async () => {
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
+  render(
+    <BatchPanel
+      open
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
+
+  expect(await screen.findByRole("region", { name: "Batch results" })).toBeTruthy();
+  expect(screen.getByText(/These messages are made up/)).toBeTruthy();
+
+  type("My own message");
+  expect(screen.queryByText(/These messages are made up/)).toBeNull();
+});

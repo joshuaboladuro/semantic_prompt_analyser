@@ -101,7 +101,7 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
               aria-pressed={word === picked}
               onClick={() => setPicked(word === picked ? null : word)}
               title={`${formatPoints(word.impact)} points ${direction(word.impact)}`}
-              onPointerEnter={() => setPointed(word)}
+              onPointerMove={() => setPointed(word)}
               onPointerLeave={() => setPointed(null)}
               className="max-w-full rounded-md px-1 py-1 transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-muted motion-reduce:transform-none"
               style={{ background: tint(word.impact, strongest) }}
