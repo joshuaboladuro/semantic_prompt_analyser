@@ -1,7 +1,8 @@
-import { strongestEmotions, type Emotion } from "./emotions";
+import { clearestEmotion, strongestEmotions, type Emotion } from "./emotions";
+import { emotionSide } from "./emotionSides";
 import { BUILT_IN_GROUPS, type GroupReading } from "./labels";
 import { formatTenths, toTenths } from "./percent";
-import { LABELS, type Scores } from "./types";
+import { LABELS, topLabel, type Scores } from "./types";
 
 /** A lead of ten points over the runner up is called clear. Anything less is named as a close call. */
 const CLEAR_LEAD_TENTHS = 100;
@@ -26,6 +27,18 @@ export function emotionLine(emotions: Emotion[]): string {
   return clear.length === 1
     ? `The clearest emotion is ${clear[0]}.`
     : `The clearest emotions are ${clear.join(" and ")}.`;
+}
+
+/**
+ * The two models read the text separately, so now and then they contradict each other. "NOT HAPPY"
+ * scores negative while the emotions say joy. Saying so beats leaving the reader to wonder.
+ */
+export function clashLine(scores: Scores, emotions: Emotion[]): string | null {
+  const emotion = clearestEmotion(emotions);
+  const side = emotion && emotionSide(emotion.label);
+  const label = topLabel(scores);
+  if (!side || label === "neutral" || side === label) return null;
+  return `A ${label} score and ${emotion.label} do not go together, so one of them may be a misreading.`;
 }
 
 function bestFit({ name, ranked }: GroupReading): string {
@@ -58,9 +71,12 @@ export interface Measured {
  * so the summary can never say more than the models did.
  */
 export function inShort({ scores, sentencesDisagree, emotions, labels }: Measured): string[] {
+  // Sentences that disagree explain a clash on their own, and the line above has said that they do.
+  const clash = emotions && !sentencesDisagree ? clashLine(scores, emotions) : null;
   return [
     sentimentLine(scores, sentencesDisagree),
     ...(emotions ? [emotionLine(emotions)] : []),
+    ...(clash ? [clash] : []),
     ...(labels ? [labelLine(labels)] : []),
   ];
 }
