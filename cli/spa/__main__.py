@@ -102,11 +102,15 @@ def score(
     return results, themes
 
 
-def check_folders(*paths: Path | None) -> None:
-    """Find out that a file cannot be written before the scoring rather than after it."""
-    for path in paths:
-        if path and not path.parent.is_dir():
+def check_paths(source: Path | None, *outputs: Path | None) -> None:
+    """Refuse a file that cannot be written, or that would replace another, before the scoring."""
+    taken = {source.resolve()} if source else set()
+    for path in filter(None, outputs):
+        if not path.parent.is_dir():
             raise ValueError(f"there is no folder called {path.parent}")
+        if path.resolve() in taken:
+            raise ValueError(f"writing to {path} would replace the messages or the results")
+        taken.add(path.resolve())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -120,7 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        check_folders(args.output, args.report)
+        output = args.output or (args.file and args.file.with_suffix(".scored.csv"))
+        check_paths(args.file, output, args.report)
         loaded = (
             Loaded([args.text])
             if args.text is not None
@@ -153,7 +158,6 @@ def main(argv: list[str] | None = None) -> int:
         names = theme_of_each_message(texts, themes)
         header = [*header, "theme"]
         rows = [[*row, name or ""] for row, name in zip(rows, names, strict=True)]
-    output = args.output or args.file.with_suffix(".scored.csv")
     write_csv(output, header, rows)
 
     breakdown = break_down(results, args.by, loaded.groups) if loaded.groups else None

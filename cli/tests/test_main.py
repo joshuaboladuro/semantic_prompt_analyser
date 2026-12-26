@@ -164,6 +164,25 @@ def test_missing_output_folder_is_an_error_before_scoring(
     assert not reviews.with_suffix(".scored.csv").exists()
 
 
+def test_never_writes_over_the_messages(
+    reviews: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = reviews.read_bytes()
+
+    for option in ("--output", "--report"):
+        assert main([str(reviews), option, str(reviews.parent / "." / reviews.name)]) == 1
+        assert "would replace" in capsys.readouterr().err
+
+    assert reviews.read_bytes() == before
+
+
+def test_the_report_cannot_replace_the_results(
+    reviews: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(reviews), "--report", str(reviews.with_suffix(".scored.csv"))]) == 1
+    assert "would replace" in capsys.readouterr().err
+
+
 def test_missing_models_folder_is_an_error(
     reviews: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
