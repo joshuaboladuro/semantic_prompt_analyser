@@ -65,7 +65,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
           aria-controls={panelId(id)}
           tabIndex={mode === id ? 0 : -1}
           onClick={() => onChange(id)}
-          className={`group flex items-center whitespace-nowrap font-medium transition max-md:flex-col max-md:gap-1 max-md:py-2 max-md:text-[10.5px] md:gap-2 md:border-b-2 md:px-3 md:text-sm ${
+          className={`group flex items-center whitespace-nowrap font-medium transition max-md:flex-col max-md:gap-1 max-md:py-2 max-md:text-[10.5px] max-[359px]:tracking-tighter md:gap-2 md:border-b-2 md:px-3 md:text-sm ${
             mode === id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
         >
