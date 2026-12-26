@@ -92,7 +92,8 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
         for option, value in (("--column", column), ("--by", by)):
             if value:
                 raise ValueError(f"{option} only applies to .csv files")
-        lines = path.read_text(encoding=_encoding(path)).splitlines()
+        # splitlines would also end a message at a form feed, which the web app does not.
+        lines = path.read_text(encoding=_encoding(path)).split("\n")
         return Loaded([line.strip() for line in lines if line.strip()])
 
     rows = _read_rows(path)
