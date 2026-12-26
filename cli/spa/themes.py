@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import Counter
 
 import numpy as np
@@ -16,7 +17,7 @@ MIN_THEME_SIZE = 3
 WORDS_IN_NAME = 3
 UNNAMED = "Similar messages"
 
-_WORD = re.compile(r"[a-z][a-z']*")
+_WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
 _MIN_WORD_LENGTH = 3
 _STOP_WORDS = frozenset(
     (
@@ -123,7 +124,9 @@ def _most_typical_first(group: list[int], vectors: np.ndarray) -> list[int]:
 
 
 def _words_in(message: str) -> set[str]:
-    words = _WORD.findall(message.lower())
+    # Phones type a curly apostrophe, which would cut "won't" down to "won".
+    plain = unicodedata.normalize("NFC", message).lower().replace("\u2019", "'")
+    words = _WORD.findall(plain)
     return {word for word in words if len(word) >= _MIN_WORD_LENGTH and word not in _STOP_WORDS}
 
 
