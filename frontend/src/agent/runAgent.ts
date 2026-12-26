@@ -1,3 +1,4 @@
+import { clip } from "@/analysis/clip";
 import { MAX_BLOCKS_PER_MESSAGE, MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import type { AgentMessage, Block, ToolResultBlock, ToolUseBlock } from "./messages";
 import type { AgentResponse, RestingReason } from "./protocol";
@@ -30,7 +31,7 @@ interface Hooks {
 }
 
 function textMessage(role: AgentMessage["role"], text: string): AgentMessage {
-  return { role, content: [{ type: "text", text: text.slice(0, MAX_TEXT_LENGTH) }] };
+  return { role, content: [{ type: "text", text: clip(text, MAX_TEXT_LENGTH) }] };
 }
 
 function isToolUse(block: Block): block is ToolUseBlock {
@@ -48,7 +49,7 @@ function textOf(content: Block[]): string {
 function replayable(content: Block[]): Block[] {
   return content.flatMap((block): Block[] => {
     if (block.type !== "text") return [block];
-    return block.text ? [{ type: "text", text: block.text.slice(0, MAX_TEXT_LENGTH) }] : [];
+    return block.text ? [{ type: "text", text: clip(block.text, MAX_TEXT_LENGTH) }] : [];
   });
 }
 

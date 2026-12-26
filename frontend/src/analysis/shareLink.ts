@@ -1,3 +1,5 @@
+import { clip } from "./clip";
+
 const PARAMETER = "text";
 
 /**
@@ -12,5 +14,5 @@ export function buildShareLink(text: string, pageUrl: string): string {
 
 export function readSharedText(hash: string, maxLength: number): string | null {
   const text = new URLSearchParams(hash.replace(/^#/, "")).get(PARAMETER);
-  return text ? text.slice(0, maxLength) : null;
+  return text ? clip(text, maxLength) : null;
 }

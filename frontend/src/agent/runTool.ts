@@ -2,6 +2,7 @@ import type { Emotion } from "@/analysis/emotions";
 import { analyseInChunks, summarise } from "@/analysis/batch";
 import { NOTHING_BESIDE } from "@/analysis/beside";
 import { sameClaim } from "@/analysis/claim";
+import { clip } from "@/analysis/clip";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
 import { atLeast, DEFAULT_MINIMUM, rank, similarity, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
@@ -169,7 +170,7 @@ export async function runTool(
   try {
     return fitResult(
       await tool(
-        inputs.map((value) => value.trim().slice(0, MAX_TEXT_LENGTH)),
+        inputs.map((value) => clip(value.trim(), MAX_TEXT_LENGTH)),
         analysers,
       ),
     );

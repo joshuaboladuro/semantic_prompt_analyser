@@ -1,3 +1,4 @@
+import { clip } from "@/analysis/clip";
 import { splitSentences } from "@/analysis/sentences";
 
 /** The embedding model reads about this much text before it starts ignoring the rest. */
@@ -5,8 +6,11 @@ export const MAX_PASSAGE_LENGTH = 600;
 
 function cut(text: string): string[] {
   const pieces: string[] = [];
-  for (let start = 0; start < text.length; start += MAX_PASSAGE_LENGTH) {
-    pieces.push(text.slice(start, start + MAX_PASSAGE_LENGTH).trim());
+  let rest = text;
+  while (rest) {
+    const piece = clip(rest, MAX_PASSAGE_LENGTH);
+    pieces.push(piece.trim());
+    rest = rest.slice(piece.length);
   }
   return pieces.filter(Boolean);
 }

@@ -1,4 +1,5 @@
 import type { Model } from "@/agent/models";
+import { clip } from "@/analysis/clip";
 import { plainCitations } from "./citations";
 import { measureSupport, type Support } from "./support";
 import {
@@ -53,7 +54,7 @@ function toRequest(model: Model, question: string, { passages, memories }: Evide
     question,
     passages: passages.map((passage) => passage.text),
     memories: memories.map((memory) =>
-      `${memory.question} ${memory.answer}`.slice(0, MAX_MEMORY_LENGTH),
+      clip(`${memory.question} ${memory.answer}`, MAX_MEMORY_LENGTH),
     ),
   };
 }

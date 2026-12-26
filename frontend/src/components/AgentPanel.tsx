@@ -15,6 +15,7 @@ import type { RestingReason } from "@/agent/protocol";
 import { runTool, type Analysers } from "@/agent/runTool";
 import { useAgent, type Availability, type Run } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
+import { clip } from "@/analysis/clip";
 import { openStore } from "@/library/openStore";
 import { AgentRun } from "./AgentRun";
 import { BUTTON, ICON_BUTTON } from "./buttonStyle";
@@ -82,7 +83,7 @@ interface Props extends Omit<Analysers, "openLibrary"> {
 /** A request to explain one message, short enough to fit in the box whatever the message. */
 export function explainRequest(message: string): string {
   const opening = 'Explain how this message reads and why: "';
-  return `${opening}${message.slice(0, MAX_TEXT_LENGTH - opening.length - 1)}"`;
+  return `${opening}${clip(message, MAX_TEXT_LENGTH - opening.length - 1)}"`;
 }
 
 function canAsk(availability: Availability): boolean {
