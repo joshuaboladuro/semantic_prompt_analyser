@@ -79,6 +79,12 @@ test("names a theme by its distinctive words, or plainly when it has none", () =
   expect(themeName(["Fine", "Good", "Okay"], { members: [0, 1, 2] })).toBe("Similar messages");
 });
 
+test("keeps accents and curly apostrophes in the words of a theme", () => {
+  const messages = ["The café won’t open", "That café won’t reply", "Lovely shoes", "Nice hat"];
+
+  expect(distinctiveWords(messages, { members: [0, 1] }, 3)).toEqual(["café", "won't"]);
+});
+
 test("gives each message the name of its theme and leaves the rest without one", () => {
   const messages = ["Parcel late", "Lovely colour", "Late parcel again", "My parcel was late"];
 

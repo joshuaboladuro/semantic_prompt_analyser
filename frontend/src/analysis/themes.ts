@@ -48,7 +48,13 @@ function mostTypicalFirst(group: number[], table: Float32Array, count: number): 
 }
 
 function wordsIn(message: string): Set<string> {
-  const words = message.toLowerCase().match(/[a-z][a-z']*/g) ?? [];
+  // Phones type a curly apostrophe, which would cut "won't" down to "won".
+  const words =
+    message
+      .normalize("NFC")
+      .toLowerCase()
+      .replaceAll("’", "'")
+      .match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
   return new Set(words.filter((word) => word.length >= MIN_WORD_LENGTH && !STOP_WORDS.has(word)));
 }
 
