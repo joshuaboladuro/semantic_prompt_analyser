@@ -46,21 +46,39 @@ test("loads the example messages into the library's database", async ({ page }) 
   await expect(lab).toContainText("30 passages");
 });
 
-test("keeps a long chart over time inside the page", async ({ page }) => {
+/** Scores a CSV of dated reviews and returns the chart drawn from it. */
+async function chartOverTime(page: Page, days: string[]) {
   await page.goto("/");
   const batch = await openTab(page, "Batch");
-  const rows = ["2026-10-05,Loved it", "2026-10-14,Never again"];
 
   // The examples are scored first, and a file cannot be added until that is done.
   await expect(batch.getByRole("row").nth(10)).toContainText("%");
   await batch.locator("input[type=file]").setInputFiles({
     name: "reviews.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from(["date,review", ...rows].join("\n")),
+    buffer: Buffer.from(["date,review", ...days.map((day) => `${day},Loved it`)].join("\n")),
   });
-  await batch.getByRole("button", { name: "Analyse 2 messages" }).click();
-  await expect(batch.getByRole("group", { name: "Chart over time" })).toBeVisible();
+  await batch.getByRole("button", { name: `Analyse ${days.length} messages` }).click();
+  const chart = batch.getByRole("group", { name: "Chart over time" });
+  await expect(chart).toBeVisible();
+  return chart;
+}
+
+test("keeps a long chart over time inside the page", async ({ page }) => {
+  await chartOverTime(page, ["2026-10-05", "2026-10-14"]);
 
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(pageWidth).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("keeps the names of the months apart", async ({ page }) => {
+  const chart = await chartOverTime(page, ["2026-01-05", "2026-09-14"]);
+
+  const names = await chart.getByText(/^\w+ 2026$/).all();
+  const boxes = await Promise.all(names.map((name) => name.boundingBox()));
+  expect(boxes).toHaveLength(9);
+  boxes.slice(1).forEach((box, position) => {
+    const before = boxes[position]!;
+    expect(before.x + before.width).toBeLessThan(box!.x);
+  });
 });
