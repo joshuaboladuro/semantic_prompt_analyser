@@ -261,6 +261,32 @@ test("forgets its themes when the batch is analysed again", async () => {
   expect(screen.queryByText("late, parcel")).toBeNull();
 });
 
+test("drops themes that arrive after their batch has been replaced", async () => {
+  let finishGrouping = () => {};
+  const embed = (texts: string[]) =>
+    new Promise<number[][]>((resolve) => {
+      finishGrouping = () => resolve(texts.map(() => [1, 0]));
+    });
+  render(
+    <BatchPanel
+      classify={async (texts) => texts.map(() => NEGATIVE)}
+      readEmotions={noEmotions}
+      embed={embed}
+      groupByMeaning={async (embeddings) => groupByMeaning(embeddings)}
+    />,
+  );
+  type("Parcel late\nLate parcel again\nMy parcel was late\nParcel lost");
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 4 messages" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Group similar messages" }));
+
+  type("Rude staff\nStaff were rude\nThe staff ignored me");
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 3 messages" }));
+  await screen.findByText("3 of 3");
+  finishGrouping();
+
+  expect(await screen.findByRole("button", { name: "Group similar messages" })).toBeTruthy();
+});
+
 /** A classifier that scores a chunk only when the test lets it, so a stop can land mid batch. */
 function heldClassifier() {
   const releases: (() => void)[] = [];

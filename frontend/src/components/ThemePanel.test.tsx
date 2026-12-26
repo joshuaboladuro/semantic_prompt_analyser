@@ -2,9 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState, type ComponentProps } from "react";
 import { expect, test } from "vitest";
 import type { BatchResult } from "@/analysis/batch";
-import { groupByMeaning } from "@/analysis/grouping";
+import { groupByMeaning, type Grouping } from "@/analysis/grouping";
 import type { Scores } from "@/analysis/types";
-import type { Theme } from "@/analysis/themes";
 import { ThemePanel } from "./ThemePanel";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
@@ -27,12 +26,12 @@ const embed = async (texts: string[]) =>
 
 /** Holds the themes the way the batch panel does. */
 function Panel({ results, embed }: Pick<ComponentProps<typeof ThemePanel>, "results" | "embed">) {
-  const [themes, setThemes] = useState<Theme[] | null>(null);
+  const [grouping, setGrouping] = useState<Grouping | null>(null);
   return (
     <ThemePanel
       results={results}
-      themes={themes}
-      onThemes={setThemes}
+      grouping={grouping}
+      onGrouping={setGrouping}
       embed={embed}
       groupByMeaning={async (embeddings) => groupByMeaning(embeddings)}
     />
