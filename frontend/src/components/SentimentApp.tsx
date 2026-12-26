@@ -84,6 +84,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
         <ModePanel mode="compare" active={mode}>
           <ComparePanel
             open={mode === "compare"}
+            status={status}
             classify={classify}
             embed={embed}
             shareLabels={shareLabels}

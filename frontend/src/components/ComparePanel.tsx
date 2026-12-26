@@ -30,6 +30,7 @@ import { VersionDiff } from "./VersionDiff";
 interface Props {
   /** Whether this tab is the one showing. */
   open?: boolean;
+  status: ModelStatus;
   classify: (texts: string[]) => Promise<Scores[]>;
   embed: (texts: string[]) => Promise<number[][]>;
   shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
@@ -38,7 +39,27 @@ interface Props {
 
 const MAX_LENGTH = 2000;
 
-export function ComparePanel({ open = false, classify, embed, shareLabels, labelStatus }: Props) {
+/** What the difference is waiting for: the second version, the model or its scores. */
+function waitingFor(status: ModelStatus, bothWritten: boolean): string {
+  if (!bothWritten) {
+    return "Write two versions of a message to see how the wording changes the score.";
+  }
+  if (status.phase === "error") {
+    return "The model did not load. Choose try again at the top of the page and both versions will be scored.";
+  }
+  return status.phase === "loading"
+    ? "Both versions will be scored as soon as the model has loaded."
+    : "Scoring both versions...";
+}
+
+export function ComparePanel({
+  open = false,
+  status,
+  classify,
+  embed,
+  shareLabels,
+  labelStatus,
+}: Props) {
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const firstResult = useLiveSentiment(first, classify).result?.overall;
@@ -116,7 +137,7 @@ export function ComparePanel({ open = false, classify, embed, shareLabels, label
           </>
         ) : (
           <p className="text-center text-sm text-muted">
-            Write two versions of a message to see how the wording changes the score.
+            {waitingFor(status, Boolean(first.trim() && second.trim()))}
           </p>
         )}
       </Card>
