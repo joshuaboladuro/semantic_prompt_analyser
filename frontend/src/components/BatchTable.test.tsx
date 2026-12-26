@@ -76,7 +76,10 @@ test("starts with ten messages of a long batch and shows more on request", () =>
   expect(messagesShown()).toHaveLength(60);
 
   fireEvent.click(screen.getByRole("button", { name: "Show 50 more" }));
-  fireEvent.click(screen.getByRole("button", { name: "Show 10 more" }));
+  expect(messagesShown()).toHaveLength(110);
+  expect(screen.queryByRole("button", { name: /more$/ })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Show all 120" }));
   expect(messagesShown()).toHaveLength(120);
   expect(screen.queryByRole("button", { name: /^Show/ })).toBeNull();
 });
