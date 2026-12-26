@@ -84,6 +84,16 @@ function isDateHeader(name: string): boolean {
   );
 }
 
+const isNumber = (cell = "") => /^-?\d+(?:\.\d+)?$/.test(cell.trim());
+
+/** Words above a column of numbers can only be its name, such as a survey question above its scores. */
+function namesNumbers(header: string[], rows: string[][]): boolean {
+  return header.some((name, column) => {
+    const cells = rows.map((row) => row[column]).filter((cell) => cell?.trim());
+    return /\p{L}/u.test(name) && cells.length > 0 && cells.every(isNumber);
+  });
+}
+
 function countWords(rows: string[][], column: number): number {
   return rows.reduce((total, row) => total + (row[column]?.match(/\S+/g)?.length ?? 0), 0);
 }
@@ -108,17 +118,19 @@ function wordiestColumn(header: string[], rows: string[][]): number {
 export function messagesFromCsv(text: string): LoadedFile {
   const rows = parseCsv(text).filter((row) => row.length > 1 || row[0] !== "");
   const header = (rows[0] ?? []).map((name) => name.trim());
+  const body = rows.slice(1);
   const exact = header.findIndex((name) => HEADER_NAMES.has(name.toLowerCase()));
   const dated = header.findIndex(isDateHeader);
   const hasHeader =
-    exact !== -1 || (header.length > 1 && (dated !== -1 || header.some(mentionsMessages)));
+    exact !== -1 ||
+    (header.length > 1 &&
+      (dated !== -1 || header.some(mentionsMessages) || namesNumbers(header, body)));
   if (!hasHeader) {
     const column = wordiestColumn(header, rows);
     const messages = rows.map((row) => row[column]?.trim() ?? "").filter(Boolean);
     return { messages, column: null, dates: null, groups: [] };
   }
 
-  const body = rows.slice(1);
   const named = exact === -1 ? wordiestColumn(header, body) : exact;
   const kept = body.filter((row) => row[named]?.trim());
   const cells = (index: number) => kept.map((row) => (row[index] ?? "").trim());

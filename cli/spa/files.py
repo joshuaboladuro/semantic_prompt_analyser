@@ -34,6 +34,7 @@ _LINE_BREAKS = re.compile(r"\s*\n\s*")
 # Databases fill in a missing date with one far off, such as 1900-01-01, 1970-01-01 or 9999-12-31.
 _FIRST_YEAR = 1971
 _LAST_YEAR = 2100
+_NUMBER = re.compile(r"-?\d+(\.\d+)?", re.ASCII)
 _YEAR_FIRST = re.compile(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 
 
@@ -142,7 +143,11 @@ def _message_column(header: list[str], rows: list[list[str]]) -> int | None:
     exact = next((index for index, name in enumerate(lowered) if name in HEADER_NAMES), None)
     if exact is not None:
         return exact
-    looks_like_header = _date_column(header) is not None or any(map(_mentions_messages, header))
+    looks_like_header = (
+        _date_column(header) is not None
+        or any(map(_mentions_messages, header))
+        or _names_numbers(header, rows[1:])
+    )
     if len(header) < 2 or not looks_like_header:
         return None
     return _wordiest_column(header, rows[1:])
@@ -160,6 +165,15 @@ def _mentions_messages(name: str) -> bool:
         word in HEADER_NAMES or word.removesuffix("s") in HEADER_NAMES
         for word in _header_words(name)
     )
+
+
+def _names_numbers(header: list[str], rows: list[list[str]]) -> bool:
+    """Words above a column of numbers can only be its name, such as a question above its scores."""
+    for index, name in enumerate(header):
+        cells = [cell for row in rows if (cell := _cell(row, index))]
+        if any(map(str.isalpha, name)) and cells and all(map(_NUMBER.fullmatch, cells)):
+            return True
+    return False
 
 
 def _wordiest_column(header: list[str], rows: list[list[str]]) -> int:

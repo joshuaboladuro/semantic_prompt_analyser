@@ -92,6 +92,15 @@ def test_parse_day_only_accepts_a_real_date_with_the_year_first(cell: str, day: 
     assert parse_day(cell) == day
 
 
+def test_csv_takes_a_survey_question_above_scores_for_a_header(tmp_path: Path) -> None:
+    contents = (
+        "How likely are you to recommend us?,Please say why you gave this score\n"
+        "9,Quick and friendly\n2,\n,Cold food\n"
+    )
+    path = _write(tmp_path, "data.csv", contents)
+    assert read_file(path).messages == ["Quick and friendly", "Cold food"]
+
+
 def test_csv_keeps_a_first_row_that_is_not_a_header(tmp_path: Path) -> None:
     path = _write(tmp_path, "data.csv", "Great stuff\nNot for me\n")
     assert read_file(path).messages == ["Great stuff", "Not for me"]
