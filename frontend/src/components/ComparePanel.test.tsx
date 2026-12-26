@@ -21,6 +21,7 @@ const NEVER = () => new Promise<number[][]>(() => {});
 function renderPanel(props: Partial<ComponentProps<typeof ComparePanel>> = {}) {
   return render(
     <ComparePanel
+      status={{ phase: "ready" }}
       classify={vi.fn()}
       embed={NEVER}
       shareLabels={vi.fn()}
@@ -46,6 +47,18 @@ test("asks for two versions until both have a score", () => {
   renderPanel();
 
   expect(screen.getByText(/Write two versions/)).toBeTruthy();
+});
+
+test.each([
+  { status: { phase: "loading", loadedBytes: 0, totalBytes: 0 }, says: /as soon as the model/ },
+  { status: { phase: "error", message: "Offline" }, says: /did not load/ },
+  { status: { phase: "ready" }, says: /Scoring both versions/ },
+] as const)("says why two versions have no scores yet: $status.phase", async ({ status, says }) => {
+  renderPanel({ status, classify: () => new Promise<Scores[]>(() => {}) });
+
+  await typeBothVersions();
+
+  expect(screen.getByText(says)).toBeTruthy();
 });
 
 test("shows the change in points between the two versions", async () => {
@@ -141,16 +154,18 @@ test("warns under a version that is not in English", async () => {
 
 test("opens on an example pair, and only the first time", () => {
   const props = { classify: vi.fn(), embed: NEVER, shareLabels: vi.fn() };
-  const status = { phase: "ready" } as const;
-  const { rerender } = render(<ComparePanel {...props} labelStatus={status} open={false} />);
+  const ready = { phase: "ready" } as const;
+  const { rerender } = render(
+    <ComparePanel {...props} status={ready} labelStatus={ready} open={false} />,
+  );
   const first = screen.getByLabelText("First version") as HTMLTextAreaElement;
   expect(first.value).toBe("");
 
-  rerender(<ComparePanel {...props} labelStatus={status} open />);
+  rerender(<ComparePanel {...props} status={ready} labelStatus={ready} open />);
   expect(first.value).not.toBe("");
 
   fireEvent.change(first, { target: { value: "" } });
-  rerender(<ComparePanel {...props} labelStatus={status} open={false} />);
-  rerender(<ComparePanel {...props} labelStatus={status} open />);
+  rerender(<ComparePanel {...props} status={ready} labelStatus={ready} open={false} />);
+  rerender(<ComparePanel {...props} status={ready} labelStatus={ready} open />);
   expect(first.value).toBe("");
 });
