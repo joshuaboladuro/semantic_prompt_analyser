@@ -1,6 +1,7 @@
 import { countEmotions, strongest, summarise, type BatchResult } from "./batch";
 import { worstGroupLine, type Breakdown } from "./breakdown";
 import { looksForeign } from "./language";
+import { runsPastTheModels } from "./longText";
 import { formatTenths, toTenths } from "./percent";
 import { themeNames, type Theme } from "./themes";
 import { periodName, worstPeriodLine, type Timeline } from "./timeline";
@@ -70,6 +71,15 @@ function languageNote(results: BatchResult[]): string[] {
   return [
     "",
     `${foreign} of ${results.length} may not be in English, where the scores are close to a guess.`,
+  ];
+}
+
+function longTextNote(results: BatchResult[]): string[] {
+  const long = results.filter(({ text }) => runsPastTheModels(text)).length;
+  if (long === 0) return [];
+  return [
+    "",
+    `${long} of ${results.length} ran past about 2,000 characters, where the models stop reading.`,
   ];
 }
 
@@ -155,6 +165,7 @@ export function batchReport({ results, themes, timeline, breakdown }: ReportPart
       "",
       `${countOf(results.length)} scored. Each one counts under its highest of positive, neutral and negative.`,
       ...languageNote(results),
+      ...longTextNote(results),
     ],
     splitSection(results),
     emotionSection(results),

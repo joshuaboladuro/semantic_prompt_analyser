@@ -153,3 +153,13 @@ test("says how many messages may not be in English", () => {
     "\n\n1 of 5 may not be in English, where the scores are close to a guess.\n\n## Split",
   );
 });
+
+test("says how many messages were too long to be read to the end", () => {
+  const long = result("Still waiting. ".repeat(200), 0.04, 0.9);
+
+  const report = batchReport({ results: [...RESULTS, long], themes: null, timeline: null });
+
+  expect(report).toContain(
+    "\n\n1 of 5 ran past about 2,000 characters, where the models stop reading.\n\n## Split",
+  );
+});
