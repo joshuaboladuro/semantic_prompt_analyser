@@ -38,6 +38,11 @@ def test_an_emoji_does_not_hide_the_word_it_touches(sentiment: SentimentModel) -
     assert sentiment.score("This is awful😡")["negative"] > 0.9
 
 
+def test_a_boxed_number_does_not_hide_the_word_it_touches(sentiment: SentimentModel) -> None:
+    assert normalise("①Slow, ∙late") == " ① Slow,  ∙ late"
+    assert sentiment.score("1️⃣Terrible support 2️⃣Slow delivery")["negative"] > 0.9
+
+
 def test_styled_letters_score_like_plain_ones(sentiment: SentimentModel) -> None:
     assert normalise("𝗟𝗼𝘃𝗲 it, 𝑤ℎ𝑦 not") == "Love it, why not"
     assert sentiment.score("𝗟𝗢𝗩𝗘 𝗜𝗧") == sentiment.score("LOVE IT")
