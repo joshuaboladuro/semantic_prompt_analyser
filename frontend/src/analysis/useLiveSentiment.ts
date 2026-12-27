@@ -24,11 +24,10 @@ async function analyse(text: string, classify: Classify, signal: AbortSignal): P
  */
 export function useLiveSentiment(text: string, classify: Classify) {
   const [result, setResult] = useState<Analysis | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ text: string; message: string } | null>(null);
+  const trimmed = text.trim();
 
   useEffect(() => {
-    setError(null);
-    const trimmed = text.trim();
     if (!trimmed) {
       setResult(null);
       return;
@@ -38,10 +37,12 @@ export function useLiveSentiment(text: string, classify: Classify) {
     const timer = setTimeout(() => {
       analyse(trimmed, classify, outOfDate.signal).then(
         (analysis) => {
-          if (!outOfDate.signal.aborted) setResult(analysis);
+          if (outOfDate.signal.aborted) return;
+          setResult(analysis);
+          setFailure(null);
         },
         (reason: Error) => {
-          if (!outOfDate.signal.aborted) setError(reason.message);
+          if (!outOfDate.signal.aborted) setFailure({ text: trimmed, message: reason.message });
         },
       );
     }, DEBOUNCE_MS);
@@ -50,7 +51,10 @@ export function useLiveSentiment(text: string, classify: Classify) {
       outOfDate.abort();
       clearTimeout(timer);
     };
-  }, [text, classify]);
+  }, [trimmed, classify]);
 
+  // Clearing the failure in the effect would add a render to every key press, and React drops a
+  // letter once 50 of those run back to back, which dictation and text expanders can cause.
+  const error = failure?.text === trimmed ? failure.message : null;
   return { result, error };
 }
