@@ -1,6 +1,6 @@
 import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { unmeasuredFigures } from "@/agent/numberCheck";
-import { losesPoint, swappedRewrite } from "@/agent/rewriteCheck";
+import { losesPoint, readsWorse, swappedRewrite } from "@/agent/rewriteCheck";
 import { inputNames } from "@/agent/runTool";
 import { ANSWER_CHECK_ID } from "@/agent/runAgent";
 import { stepScores } from "@/agent/stepScores";
@@ -8,7 +8,7 @@ import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { AnswerText } from "./AnswerText";
 import { LabelSplit } from "./LabelSplit";
-import { LostPointNote, RewriteNote, UnmeasuredNote } from "./UnmeasuredNote";
+import { LostPointNote, ReadsWorseNote, RewriteNote, UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
 
 const STEP_NAMES: Record<string, string> = {
@@ -68,6 +68,7 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
             remeasured={steps.some(({ id }) => id === ANSWER_CHECK_ID)}
             swapped={swappedRewrite(prompt, steps, outcome.text)?.after ?? null}
           />
+          {readsWorse(prompt, steps, outcome.text) && <ReadsWorseNote />}
           {losesPoint(prompt, steps, outcome.text) && <LostPointNote />}
         </div>
       )}
