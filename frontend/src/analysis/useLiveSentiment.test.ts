@@ -113,3 +113,15 @@ test("reports a failed analysis", async () => {
 
   expect(result.current.error).toBe("model missing");
 });
+
+test("takes the failure away once the text changes", async () => {
+  const classify = vi.fn().mockRejectedValue(new Error("model missing"));
+  const { result, rerender } = renderHook(({ text }) => useLiveSentiment(text, classify), {
+    initialProps: { text: "lovely" },
+  });
+  await finishTyping();
+
+  rerender({ text: "lovely day" });
+
+  expect(result.current.error).toBeNull();
+});

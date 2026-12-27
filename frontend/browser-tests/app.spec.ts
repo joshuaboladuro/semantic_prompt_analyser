@@ -30,6 +30,20 @@ test("scores each message with three shares that add up to 100", async ({ page }
   }
 });
 
+test("keeps every letter when text arrives as a burst of key presses", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByLabel("Text to analyse");
+  await expect(box).not.toHaveValue("");
+  await box.fill("");
+
+  const message = "Dictation tools type far faster than people do. ".repeat(4);
+  await page.evaluate((letters) => {
+    for (const letter of letters) document.execCommand("insertText", false, letter);
+  }, message);
+
+  await expect(box).toHaveValue(message);
+});
+
 test("copies a link when the browser refuses the clipboard API", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.clipboard.writeText = () => Promise.reject(new DOMException("", "NotAllowedError"));
