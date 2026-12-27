@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { comparisonToMake, givesText, losesPoint, swappedRewrite } from "./rewriteCheck";
+import {
+  comparisonToMake,
+  givesText,
+  losesPoint,
+  readsWorse,
+  swappedRewrite,
+} from "./rewriteCheck";
 import { LOST_POINT } from "./toolResults";
 
 const PROMPT = 'Make this kinder: "You are late."';
@@ -59,4 +65,27 @@ test("does not question the point of a version the visitor wrote", () => {
   const step = { ...compare("You are early."), output: LOST_POINT };
 
   expect(losesPoint(prompt, [step], "Yes.")).toBe(false);
+});
+
+test("measures an answer that is nothing but the rewrite, without quote marks", () => {
+  const before = "This is late again and nobody told me";
+  const after = "It's late once more, and I never heard from anyone";
+  const steps = [{ name: "compare", input: { before, after } }];
+  const prompt = `Rewrite "${before}" so it sounds kinder`;
+  const answer = "It’s late again, and I hadn’t realised anyone had mentioned it.";
+
+  expect(comparisonToMake(prompt, steps, answer)).toEqual({ before, after: answer });
+  expect(comparisonToMake(prompt, steps, "The rewrite softens the complaint.")).toBeNull();
+});
+
+test("notices a rewrite that reads as more negative", () => {
+  const scored = (negative: string, neutral: string) => ({
+    ...compare("You are late again."),
+    output: `Before: positive 2.0%, neutral 50.3%, negative 47.7%\nAfter: positive 1.8%, neutral ${neutral}, negative ${negative}`,
+  });
+  const answer = 'Try "You are late again."';
+
+  expect(readsWorse(PROMPT, [scored("69.0%", "29.2%")], answer)).toBe(true);
+  expect(readsWorse(PROMPT, [scored("49.0%", "49.2%")], answer)).toBe(false);
+  expect(readsWorse('Make "You are late." firmer', [scored("69.0%", "29.2%")], answer)).toBe(false);
 });

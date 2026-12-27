@@ -535,7 +535,7 @@ The last row was a fault in the app. The model compared one rewrite, then gave a
 different one in its answer with the first one's scores beside it. Telling it to
 repeat the wording exactly made no difference in two shorter runs, once in the
 prompt and once in the tool result. So the app no longer relies on that. When an answer
-quotes a rewrite that was not measured, the browser measures it as one more step and says
+quotes a rewrite that was not measured, or is nothing but one, the browser measures it as one more step and says
 so, which costs no extra call.
 
 These figures are from a run with the counting tool above in the prompt. The run before it

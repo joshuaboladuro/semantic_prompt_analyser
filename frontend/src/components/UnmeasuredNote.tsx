@@ -39,6 +39,16 @@ export function RewriteNote({ remeasured, swapped }: RewriteNoteProps) {
   );
 }
 
+/** Says when a rewrite went the wrong way, which the model does not always own up to. */
+export function ReadsWorseNote() {
+  return (
+    <Note>
+      <span className="font-semibold">Not an improvement:</span> this rewrite reads as more negative
+      than the original. Ask for another, or pick a larger model.
+    </Note>
+  );
+}
+
 /** Warns that a rewrite may sound better only because it says something else. */
 export function LostPointNote() {
   return (
