@@ -5,6 +5,7 @@ import { QUESTIONS, QUESTIONS_PER_SKILL, RAN_ON, SCORES, SKILLS, type Score } fr
 import { Card } from "./Card";
 import { HarderQuestions } from "./HarderQuestions";
 import { Pill } from "./Pill";
+import { PublicQuestions } from "./PublicQuestions";
 import { formatDollars, formatSeconds } from "./raceFormat";
 import { Section } from "./Section";
 import { StudyQuiz } from "./StudyQuiz";

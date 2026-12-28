@@ -25,7 +25,8 @@ export interface Loaded {
   kept: { question: string; answer: string }[];
 }
 
-async function openClassifier() {
+/** The app's own sentiment model, scoring a text the way the page does. */
+export async function openClassifier() {
   env.allowRemoteModels = false;
   env.localModelPath = "public/models/";
   const classify = await pipeline("text-classification", "sentiment", { dtype: "q8" });
