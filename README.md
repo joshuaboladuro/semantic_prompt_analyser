@@ -28,7 +28,7 @@ Postgres with pgvector in the browser, and FastAPI.
 
 - Positive, neutral and negative to one decimal place, always adding up to 100.0%, updating as you type.
 - Which words moved the score and by how much, plus a score for each sentence.
-- The strongest of 28 emotions, and intent, topic and tone if you ask for them.
+- The strongest of 27 emotions, and intent, topic and tone if you ask for them.
 - A warning when a message does not look like English, which is the only language the model learned, or uses emoji, which it cannot read.
 - Two versions side by side in Compare, with a check that a rewrite still makes the same point.
 
@@ -65,7 +65,7 @@ Batch mode on the made up example reviews, and the themes found in them:
 
 ![A ring with the split by label, the most common emotions and the first ten rows of the table of scored messages](docs/screenshots/batch.png)
 
-![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
+![Five themes, each with its size, typical message and sentiment split, above a map that places each message by meaning and colours it by label](docs/screenshots/themes.png)
 
 The same example reviews over time, with their made up dates:
 

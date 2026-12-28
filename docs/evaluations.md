@@ -393,7 +393,7 @@ left unsaid was hardest at 45.8%, then tone at 50.7% and sarcasm at 52.8%.
 Five questions beat every model in every order. All eight took "The instructions were so clear
 that four of us, two of them engineers, needed only an afternoon to put up one shelf" to mean
 the instructions were easy to follow. They also took "I am not angry. I am writing this slowly
-and calmly so that it is quite clear how not angry I am" as calm or confused.
+and calmly so that it is quite clear how not angry I am" as calm.
 
 Moving the options was worth doing. The right answer was C in a third of the questions asked, but
 Ministral 3 3B picked C for only 25 of its 144 answers.
