@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
+import { PUBLIC_MODELS } from "./models";
+import own from "./own.json";
 import { drawEvenly, seededRandom, toQuestion } from "./pick";
-import { likelyRange, scoreRun } from "./score";
+import results from "./results.json";
+import { likelyRange, scoreRun, summarise } from "./score";
+import summary from "./summary.json";
 
 const MODEL = {
   id: "maker/model",
@@ -59,4 +63,23 @@ test("gives a range that matches a known Wilson interval", () => {
   expect(low).toBeCloseTo(0.2553, 3);
   expect(high).toBeCloseTo(0.3662, 3);
   expect(likelyRange(10, 10)[1]).toBeCloseTo(1, 10);
+});
+
+test("has a full run for every model, and a summary that matches the letters", () => {
+  expect(results.runs.map(({ model }) => model).sort()).toEqual(
+    PUBLIC_MODELS.map(({ id }) => id).sort(),
+  );
+  for (const { letters } of results.runs) {
+    expect(letters).toMatch(/^[ABC!-]+$/);
+    expect(letters).toHaveLength(results.answers.length);
+  }
+  expect(summarise(results, PUBLIC_MODELS)).toEqual(summary);
+});
+
+test("has a score for the app's own model that matches its letters", () => {
+  const sentiment = results.answers.slice(0, own.asked);
+  const right = Array.from(sentiment).filter((answer, i) => own.letters[i] === answer).length;
+
+  expect(results.skills[0]).toBe("Sentiment");
+  expect(own.right).toBe(right);
 });

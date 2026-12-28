@@ -10,6 +10,7 @@ import themes from "@/evals/themes.json";
 import tone from "@/evals/tone.json";
 import toolUse from "@/evals/toolUse.json";
 import { SMALL_MODEL_SCORES } from "@/study/harder";
+import publicStudy from "@/study/public/summary.json";
 import { QUESTIONS, SCORES } from "@/study/study";
 import calibration from "../../public/models/sentiment/calibration.json";
 import language from "../../public/models/language/metrics.json";
@@ -23,6 +24,7 @@ import { HarderCheck } from "./HarderCheck";
 import { IntentCheck } from "./IntentCheck";
 import { LanguageCheck } from "./LanguageCheck";
 import { MeaningCheck } from "./MeaningCheck";
+import { PublicStudyCheck } from "./PublicStudyCheck";
 import { RepeatsCheck } from "./RepeatsCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
 import { RewriteCheck } from "./RewriteCheck";
@@ -148,6 +150,12 @@ export const EVAL_GROUPS = [
   {
     name: "Language models",
     tests: [
+      {
+        name: "Public questions",
+        figure: percent(publicStudy.scores[0].right),
+        meaning: "right, best model",
+        Detail: PublicStudyCheck,
+      },
       {
         name: "Language study",
         figure: `${fullMarks} of ${SCORES.length}`,

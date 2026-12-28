@@ -63,3 +63,25 @@ export function scoreRun(
 
 export const answerKey = (questions: Question[]) =>
   questions.map(({ answer }) => answer).join("");
+
+export interface PublicResults {
+  ranOn: string;
+  skills: string[];
+  answers: string;
+  runs: PublicRun[];
+}
+
+/** The figures the page shows, without the letters, which only the tests need. */
+export function summarise({ ranOn, skills, answers, runs }: PublicResults, models: Model[]) {
+  const scores = runs.map((run) => {
+    const model = models.find(({ id }) => id === run.model);
+    if (!model) throw new Error(`There are results for ${run.model}, which is not on the list.`);
+    return scoreRun(run, model, answers, skills);
+  });
+  return {
+    ranOn,
+    skills,
+    asked: answers.length,
+    scores: scores.sort((a, b) => b.right - a.right || a.dollars - b.dollars),
+  };
+}
