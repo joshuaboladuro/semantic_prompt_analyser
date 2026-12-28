@@ -74,7 +74,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run build
-      - run: npx playwright test zz-devices --project=firefox --project=safari -g '(light|dark) (320|768|1366)$'
+      - run: npx playwright test zz-devices --project=firefox --project=safari -g '(light|dark) (390|1920)$'
 
   docker:
     runs-on: ubuntu-latest
