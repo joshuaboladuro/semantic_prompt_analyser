@@ -125,7 +125,7 @@ for (const model of ["is downloading", "could not load"]) {
       model === "could not load" ? route.abort() : undefined,
     );
     await page.goto("/");
-    const status = page.getByRole("banner").getByText(/ of .* MB|try again/);
+    const status = page.getByRole("banner").getByText(/Downloading|try again/);
     await expect(status).toBeAttached();
 
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);

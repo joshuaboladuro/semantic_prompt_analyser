@@ -59,7 +59,7 @@ export function ModelProgress({ status, onRetry }: Props) {
             {megabytes(status.loadedBytes)} of {megabytes(status.totalBytes)} MB
           </span>
         ) : (
-          <span aria-hidden className="md:max-lg:hidden">
+          <span aria-hidden className="max-[374px]:hidden md:max-lg:hidden">
             Loading...
           </span>
         )}
