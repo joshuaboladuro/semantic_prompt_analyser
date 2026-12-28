@@ -8,13 +8,18 @@ export interface OpenedStore {
   saved: boolean;
 }
 
+/** The lock lasts until the tab closes, so a second attempt to open has to know it is already held. */
+let claimed = false;
+
 /** Two tabs writing to one database would corrupt it, so only the first tab gets to save. */
 function claimDatabase(): Promise<boolean> {
+  if (claimed) return Promise.resolve(true);
   if (!navigator.locks) return Promise.resolve(false);
   return new Promise((resolve) => {
     navigator.locks
       .request(DATABASE_NAME, { ifAvailable: true }, (lock) => {
-        resolve(lock !== null);
+        claimed = lock !== null;
+        resolve(claimed);
         // Holding this promise open keeps the lock until the tab closes.
         return lock ? new Promise<void>(() => {}) : undefined;
       })
