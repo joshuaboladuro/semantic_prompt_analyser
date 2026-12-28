@@ -81,7 +81,7 @@ def test_tabulates_the_split_of_each_group() -> None:
         "| --- | ---: | ---: | ---: | ---: |\n"
         "| Post \\| parcels | 1 | 0.0% | 0.0% | 100.0% |\n"
         "| Phones | 2 | 50.0% | 0.0% | 50.0% |\n\n"
-        "The largest negative share was in Post | parcels: 1 of 1 (100.0%).\n"
+        "The largest negative share was in Post \\| parcels: 1 of 1 (100.0%).\n"
         "1 message left out because the team was blank."
     ) in report
 
@@ -108,4 +108,13 @@ def test_says_how_many_messages_may_not_be_in_english() -> None:
 
     assert (
         "\n\n1 of 5 may not be in English, where the scores are close to a guess.\n\n## Split" in report
+    )
+
+
+def test_markdown_and_tags_in_a_message_are_shown_as_typed() -> None:
+    text = r"**Late** ![](https://example.com/a.png) <b>a\|b</b> `x`"
+    report = markdown_report([scored(text, 0.02, 0.95)], None)
+
+    assert (
+        r'"\*\*Late\*\* !\[](https://example.com/a.png) \<b>a\\\|b\</b> \`x\`" (negative 95.0%)' in report
     )

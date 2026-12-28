@@ -33,9 +33,12 @@ function splitOf(shares: Scores): string {
   return LABELS.map((label) => `${label} ${formatTenths(tenths[label])}`).join(", ");
 }
 
-/** Line breaks and pipes would break a list item or a table cell. */
+/**
+ * Line breaks and pipes would break a list item or a table cell. Left as they are, stars, tags
+ * and links in a message would be drawn as Markdown, which hides words and can load a picture.
+ */
 function onOneLine(text: string): string {
-  return text.replace(/\s+/g, " ").replace(/\|/g, "\\|");
+  return text.replace(/\s+/g, " ").replace(/[\\|<[*`]/g, "\\$&");
 }
 
 function quote(text: string): string {
@@ -128,8 +131,10 @@ function groupSection({ column, groups, blank }: Breakdown): string[] {
       return `| ${onOneLine(name)} | ${summary.total} | ${shares} |`;
     }),
     ...(worstLine || blank > 0 ? [""] : []),
-    ...(worstLine ? [worstLine] : []),
-    ...(blank > 0 ? [`${countOf(blank)} left out because the ${column} was blank.`] : []),
+    ...(worstLine ? [onOneLine(worstLine)] : []),
+    ...(blank > 0
+      ? [`${countOf(blank)} left out because the ${onOneLine(column)} was blank.`]
+      : []),
   ];
 }
 

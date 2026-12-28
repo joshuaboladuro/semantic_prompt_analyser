@@ -14,6 +14,7 @@ from .themes import theme_names
 EMOTIONS_LISTED = 5
 MESSAGES_QUOTED = 5
 _WHITESPACE = re.compile(r"\s+")
+_MARKDOWN = re.compile(r"[\\|<\[*`]")
 
 
 def _capitalise(word: str) -> str:
@@ -25,8 +26,12 @@ def _count_of(count: int) -> str:
 
 
 def _on_one_line(text: str) -> str:
-    """Line breaks and pipes would break a list item or a table cell."""
-    return _WHITESPACE.sub(" ", text).replace("|", "\\|")
+    """Line breaks and pipes would break a list item or a table cell.
+
+    Left as they are, stars, tags and links in a message would be drawn as Markdown,
+    which hides words and can load a picture.
+    """
+    return _MARKDOWN.sub(r"\\\g<0>", _WHITESPACE.sub(" ", text))
 
 
 def _quote(text: str) -> str:
@@ -113,10 +118,10 @@ def _group_section(breakdown: Breakdown) -> list[str]:
         lines.append(f"| {_on_one_line(group.name)} | {group.total} | {shares} |")
     notes = []
     if worst_line := worst_group_line(breakdown.groups):
-        notes.append(worst_line)
+        notes.append(_on_one_line(worst_line))
     if breakdown.blank:
         notes.append(
-            f"{_count_of(breakdown.blank)} left out because the {breakdown.column} was blank."
+            f"{_count_of(breakdown.blank)} left out because the {column} was blank."
         )
     return [*lines, "", *notes] if notes else lines
 
