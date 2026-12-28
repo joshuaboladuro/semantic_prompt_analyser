@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections.abc import Callable
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -41,7 +42,7 @@ def confidence_bands(probabilities: np.ndarray, labels: np.ndarray) -> list[dict
     confidence = probabilities.max(axis=-1)
     right = probabilities.argmax(axis=-1) == labels
     bands = []
-    for low, high in zip(BAND_EDGES[:-1], BAND_EDGES[1:], strict=True):
+    for low, high in pairwise(BAND_EDGES):
         inside = (confidence > low) & (confidence <= high)
         bands.append(
             {
