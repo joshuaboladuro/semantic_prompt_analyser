@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { addToHistory, loadHistory, saveHistory } from "./history";
+import { addToHistory, loadHistory, saveHistory, STORAGE_KEY } from "./history";
 import type { SentimentResult } from "./types";
 
 /** A result counts as finished once it has stayed on screen this long, so half typed text is not saved. */
@@ -14,7 +14,14 @@ export function useHistory(result: SentimentResult | null) {
   const [history, setHistory] = useState<SentimentResult[]>([]);
 
   useEffect(() => {
-    setHistory(loadHistory(browserStorage));
+    const load = () => setHistory(loadHistory(browserStorage));
+    load();
+    // Without this a second tab would save over the first, or bring back what was cleared there.
+    const followOtherTabs = ({ key }: StorageEvent) => {
+      if (key === STORAGE_KEY || key === null) load();
+    };
+    window.addEventListener("storage", followOtherTabs);
+    return () => window.removeEventListener("storage", followOtherTabs);
   }, []);
 
   useEffect(() => {
