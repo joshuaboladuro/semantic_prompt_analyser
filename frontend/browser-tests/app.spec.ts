@@ -181,3 +181,38 @@ test("shows the video on a page of its own", async ({ page, request }) => {
   await page.getByRole("link", { name: "Try it yourself" }).click();
   await expect(page.getByRole("tab", { name: "Message" })).toBeVisible();
 });
+
+test("survives the browser translating the page", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByLabel("Text to analyse");
+  await expect(page.getByLabel("Result", { exact: true })).toContainText("Reads");
+
+  // Chrome swaps each piece of text for its own elements, unless the page asks it not to.
+  await page.evaluate(() => {
+    const swap = () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      for (const text of texts) {
+        if (!text.data.trim() || text.parentElement?.closest("font, script, [translate=no]")) {
+          continue;
+        }
+        const translated = document.createElement("font");
+        translated.textContent = text.data;
+        text.replaceWith(translated);
+      }
+    };
+    swap();
+    new MutationObserver(swap).observe(document.body, { childList: true, subtree: true });
+  });
+
+  for (const { text, label } of MESSAGES) {
+    await box.fill(text);
+    await expect(page.getByLabel("Result", { exact: true })).toContainText(`Reads ${label}`);
+  }
+  const compare = await openTab(page, "Compare");
+  await expect(compare).toContainText("Same point?");
+  await compare.getByRole("textbox").first().fill("This is terrible");
+  await compare.getByRole("textbox").last().fill("This is not so good");
+  await expect(compare).toContainText('Only the second version has a word like "not"');
+});
