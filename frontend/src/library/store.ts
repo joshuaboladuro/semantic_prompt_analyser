@@ -116,11 +116,20 @@ export function createSchema(database: Database): Promise<unknown> {
   return database.exec(SCHEMA);
 }
 
+/** Postgres cannot hold a null character, which text copied out of some programs has in it. */
+function withoutNulls(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutNulls);
+  return typeof value === "string" ? value.replaceAll("\0", "") : value;
+}
+
 /** Everything the lab keeps: the visitor's passages, remembered answers and past races. */
 export function createStore(database: Database) {
+  const query = <Row>(sql: string, values: unknown[] = []) =>
+    database.query<Row>(sql, values.map(withoutNulls));
+
   return {
     async addPassages(source: string, texts: string[], embeddings: number[][]): Promise<void> {
-      await database.query(
+      await query(
         `INSERT INTO passages (source, text, embedding)
          SELECT $1, line.text, line.embedding::vector
          FROM unnest($2::text[], $3::text[]) AS line(text, embedding)`,
@@ -129,7 +138,7 @@ export function createStore(database: Database) {
     },
 
     async sources(): Promise<Source[]> {
-      const { rows } = await database.query<Source>(
+      const { rows } = await query<Source>(
         `SELECT source AS name, count(*)::int AS passages
          FROM passages GROUP BY source ORDER BY min(id)`,
       );
@@ -137,7 +146,7 @@ export function createStore(database: Database) {
     },
 
     async removeSource(name: string): Promise<void> {
-      await database.query("DELETE FROM passages WHERE source = $1", [name]);
+      await query("DELETE FROM passages WHERE source = $1", [name]);
     },
 
     /** The passages that fit a question best, by its meaning and its words, best first. */
@@ -146,23 +155,20 @@ export function createStore(database: Database) {
       embedding: number[],
       limit: number,
     ): Promise<PassageHit[]> {
-      const { rows } = await database.query<PassageHit>(SEARCH, [
-        question,
-        toVector(embedding),
-        limit,
-      ]);
+      const { rows } = await query<PassageHit>(SEARCH, [question, toVector(embedding), limit]);
       return rows;
     },
 
     async remember(question: string, answer: string, embedding: number[]): Promise<void> {
-      await database.query(
-        "INSERT INTO memories (question, answer, embedding) VALUES ($1, $2, $3)",
-        [question, answer, toVector(embedding)],
-      );
+      await query("INSERT INTO memories (question, answer, embedding) VALUES ($1, $2, $3)", [
+        question,
+        answer,
+        toVector(embedding),
+      ]);
     },
 
     async memories(): Promise<Memory[]> {
-      const { rows } = await database.query<Memory>(
+      const { rows } = await query<Memory>(
         "SELECT id, question, answer FROM memories ORDER BY id DESC",
       );
       return rows;
@@ -170,7 +176,7 @@ export function createStore(database: Database) {
 
     /** Remembered answers whose question means nearly the same, closest first. */
     async recall(question: number[], minimum: number, limit: number): Promise<MemoryHit[]> {
-      const { rows } = await database.query<MemoryHit>(
+      const { rows } = await query<MemoryHit>(
         `SELECT id, question, answer, 1 - (embedding <=> $1) AS similarity
          FROM memories ORDER BY embedding <=> $1 LIMIT $2`,
         [toVector(question), limit],
@@ -179,12 +185,12 @@ export function createStore(database: Database) {
     },
 
     async forget(id: number): Promise<void> {
-      await database.query("DELETE FROM memories WHERE id = $1", [id]);
+      await query("DELETE FROM memories WHERE id = $1", [id]);
     },
 
     /** Saves one model's run and returns its id, so it can be marked as the winner later. */
     async addRaceEntry(entry: RaceEntry): Promise<number> {
-      const { rows } = await database.query<{ id: number }>(
+      const { rows } = await query<{ id: number }>(
         `INSERT INTO race_entries (model, milliseconds, dollars, sentences, backed)
          VALUES ($1, $2, $3, $4, $5) RETURNING id`,
         [entry.model, entry.milliseconds, entry.dollars, entry.sentences, entry.backed],
@@ -193,11 +199,11 @@ export function createStore(database: Database) {
     },
 
     async markWinner(id: number): Promise<void> {
-      await database.query("UPDATE race_entries SET won = true WHERE id = $1", [id]);
+      await query("UPDATE race_entries SET won = true WHERE id = $1", [id]);
     },
 
     async standings(): Promise<Standing[]> {
-      const { rows } = await database.query<Standing>(
+      const { rows } = await query<Standing>(
         `SELECT model,
                 count(*)::int AS races,
                 count(*) FILTER (WHERE won)::int AS wins,
