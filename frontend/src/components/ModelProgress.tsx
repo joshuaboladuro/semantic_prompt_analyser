@@ -36,7 +36,8 @@ export function ModelProgress({ status, onRetry }: Props) {
   if (status.phase === "error") {
     return (
       <p role="alert" className="max-w-52 text-xs text-red-700 dark:text-red-400">
-        The model could not load.{" "}
+        {/* A narrow phone only has room for the button. The result card says what went wrong. */}
+        <span className="max-[389px]:sr-only">The model could not load. </span>
         <button type="button" onClick={onRetry} className="font-medium underline">
           try again
         </button>
@@ -54,7 +55,7 @@ export function ModelProgress({ status, onRetry }: Props) {
           {percent === 100 ? "Starting the model" : "Downloading the model"}
         </span>
         {known ? (
-          <span className="whitespace-nowrap tabular-nums md:max-lg:hidden">
+          <span className="whitespace-nowrap tabular-nums max-[374px]:hidden md:max-lg:hidden">
             {megabytes(status.loadedBytes)} of {megabytes(status.totalBytes)} MB
           </span>
         ) : (

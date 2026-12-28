@@ -113,6 +113,30 @@ test("keeps the names of the months apart", async ({ page }) => {
   });
 });
 
+for (const model of ["is downloading", "could not load"]) {
+  test(`keeps the header inside a narrow phone while the model ${model}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "One engine is enough for the width of a line of text.");
+    await page.setViewportSize({ width: 320, height: 640 });
+    // A request that is never answered keeps the page downloading.
+    await page.route("**/models/sentiment/**/*.onnx", (route) =>
+      model === "could not load" ? route.abort() : undefined,
+    );
+    await page.goto("/");
+    const status = page.getByRole("banner").getByText(/ of .* MB|try again/);
+    await expect(status).toBeAttached();
+
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(320);
+    if (model === "could not load") {
+      const message = await page.getByRole("banner").getByRole("alert").boundingBox();
+      expect(message!.y).toBeGreaterThanOrEqual(0);
+    }
+  });
+}
+
 test("tells browsers not to guess file types or let other sites frame the page", async ({
   request,
 }) => {
