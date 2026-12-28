@@ -3,19 +3,23 @@
 // Set MODEL_API_URL and MODEL_API_KEY, then: npm run study:public
 // SPEND_LIMIT stops it once about that many dollars are gone. Answers are saved as they come in,
 // so running it again only asks what is still missing.
+// With --again it puts 200 questions of each skill a second time, with the options moved.
 import { readFile, writeFile } from "node:fs/promises";
 import { costInDollars, type Model } from "../src/agent/models";
+import { moveOptions, pickAgain, summariseAgain } from "../src/study/public/again";
 import { PUBLIC_MODELS } from "../src/study/public/models";
 import { answerKey, summarise, type PublicRun } from "../src/study/public/score";
 import { median } from "../src/study/study";
 import { drawQuestions } from "./publicQuestions";
 import { runModel } from "./studyClient.mjs";
 
-const RESULTS_FILE = "src/study/public/results.json";
-const SUMMARY_FILE = "src/study/public/summary.json";
+const AGAIN = process.argv.includes("--again");
+const FIRST_RESULTS_FILE = "src/study/public/results.json";
+const RESULTS_FILE = AGAIN ? "src/study/public/again.json" : FIRST_RESULTS_FILE;
+const SUMMARY_FILE = `src/study/public/${AGAIN ? "again-summary" : "summary"}.json`;
 const MODELS_AT_ONCE = 10;
 const QUESTIONS_AT_ONCE = 12;
-const SAVE_EVERY = 480;
+const SAVE_EVERY = 240;
 const NOT_ASKED = " ";
 /** More than this many turned away means something is set up wrong. */
 const REFUSED_LIMIT = 0.05;
@@ -39,9 +43,11 @@ async function readResults(answers: string): Promise<PublicRun[]> {
 }
 
 async function main() {
-  const questions = await drawQuestions();
+  const drawn = await drawQuestions();
+  const skills = [...new Set(drawn.map(({ skill }) => skill))];
+  const questions = AGAIN ? pickAgain(drawn, skills.length).map(moveOptions) : drawn;
   const answers = answerKey(questions);
-  const skills = [...new Set(questions.map(({ skill }) => skill))];
+  const options = questions.map((question) => question.options.length).join("");
   const runs = await readResults(answers);
   // The cheapest go first, so a limit cuts as few models short as it can.
   const waiting = [...PUBLIC_MODELS].sort((a, b) => a.outputPrice - b.outputPrice);
@@ -88,7 +94,7 @@ async function main() {
         run.medianMilliseconds = median(times);
       }
       const ranOn = new Date().toISOString().slice(0, 10);
-      await save(RESULTS_FILE, { ranOn, skills, answers, runs });
+      await save(RESULTS_FILE, { ranOn, skills, answers, ...(AGAIN && { options }), runs });
     }
 
     const refused = letters.filter((letter) => letter === "!").length;
@@ -115,10 +121,16 @@ async function main() {
     return console.log("Some questions are still to ask, so the summary was left as it was.");
   }
 
-  await save(
-    SUMMARY_FILE,
-    summarise(JSON.parse(await readFile(RESULTS_FILE, "utf8")), PUBLIC_MODELS),
-  );
+  const read = async (file: string) => JSON.parse(await readFile(file, "utf8"));
+  const results = await read(RESULTS_FILE);
+  const scores = AGAIN
+    ? {
+        ranOn: results.ranOn,
+        asked: questions.length,
+        scores: summariseAgain(await read(FIRST_RESULTS_FILE), results),
+      }
+    : summarise(results, PUBLIC_MODELS);
+  await save(SUMMARY_FILE, scores);
 }
 
 main();

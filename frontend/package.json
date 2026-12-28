@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "study": "node scripts/run-study.mjs",
     "study:public": "tsx scripts/run-public-study.ts",
+    "study:again": "tsx scripts/run-public-study.ts --again",
     "study:own": "tsx scripts/run-public-own.ts",
     "study:harder": "tsx scripts/run-harder-study.ts",
     "eval:backed": "tsx scripts/run-backed-eval.ts",

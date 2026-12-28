@@ -7,6 +7,8 @@ const NO_ANSWER = "-";
 const REFUSED = { letter: "!", milliseconds: 0, inputTokens: 0, outputTokens: 0 };
 const AT_ONCE = 6;
 const ATTEMPTS = 6;
+/** Without a limit, one lost reply would hold up the whole run. */
+const LONGEST_WAIT_MS = 60_000;
 
 const INSTRUCTIONS =
   "You will read a short text and a question about it with three options. Reply with the letter of the best option and nothing else.";
@@ -35,6 +37,7 @@ async function askOnce(model, item, instructions) {
   const started = performance.now();
   const response = await fetch(`${BASE_URL}/chat/completions`, {
     method: "POST",
+    signal: AbortSignal.timeout(LONGEST_WAIT_MS),
     headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` },
     body: JSON.stringify({
       model,
