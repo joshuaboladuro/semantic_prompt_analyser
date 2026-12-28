@@ -111,6 +111,18 @@ test("tabulates the periods and names the worst one", () => {
   );
 });
 
+test("shows Markdown and tags in a message as they were typed", () => {
+  const report = batchReport({
+    results: [result("**Late** ![](https://example.com/a.png) <b>a\\|b</b> `x`", 0.02, 0.95)],
+    themes: null,
+    timeline: null,
+  });
+
+  expect(report).toContain(
+    '1. "\\*\\*Late\\*\\* !\\[](https://example.com/a.png) \\<b>a\\\\\\|b\\</b> \\`x\\`" (negative 95.0%)',
+  );
+});
+
 test("keeps a message with a line break or a pipe on one line", () => {
   const report = batchReport({
     results: [result("Late | again\nand again", 0.02, 0.95)],
@@ -138,7 +150,7 @@ test("tabulates the split of each group and names the most negative", () => {
       "| Post \\| parcels | 1 | 0.0% | 0.0% | 100.0% |",
       "| Phones | 2 | 50.0% | 0.0% | 50.0% |",
       "",
-      "The largest negative share was in Post | parcels: 1 of 1 (100.0%).",
+      "The largest negative share was in Post \\| parcels: 1 of 1 (100.0%).",
       "1 message left out because the team was blank.",
     ].join("\n"),
   );
