@@ -14,6 +14,8 @@ test.each([
   ["In 2024 — 12 complaints", "In 2024, 12 complaints"],
   ["It was late —\nand cold", "It was late,\nand cold"],
   ["It was late —", "It was late"],
+  ["late\u00a0— again\u202f—\u202fsorry", "late, again, sorry"],
+  ["\u00a0— late", "\u00a0- late"],
   ["— late\n— broken", "- late\n- broken"],
   ["| late | — |", "| late | - |"],
 ])("writes %j without long dashes", (text, plain) => {
@@ -32,6 +34,7 @@ test.each([
   "60%—70%",
   "Open 9am – 5pm",
   "Open 9 am – 5 pm",
+  "from 60\u00a0%\u00a0–\u00a070\u00a0%",
   "A score of –0.5",
   "2024–2026",
   "- late\n- broken",
