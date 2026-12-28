@@ -348,51 +348,67 @@ npm run eval:retrieval
 
 The 64 questions in the study were written for this project, and ten models got
 all of them right. This is a much larger set that other people wrote or labelled:
-2,000 questions, 250 for each of eight skills, put to 21 models.
+10,000 questions, 1,000 for each of ten skills, put to 21 models. Half of them are
+about real tweets.
 
 | Skill            | Where the questions come from                                                                           | Average right | Best model | Weakest model |
 | ---------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------------- |
-| Sentiment        | Tweets from [TweetEval](https://github.com/cardiffnlp/tweeteval)                                        | 68.7%         | 74.8%      | 61.2%         |
-| Emotion          | Tweets from TweetEval                                                                                   | 81.5%         | 84.0%      | 75.2%         |
-| Irony            | Tweets from TweetEval                                                                                   | 78.5%         | 91.2%      | 58.0%         |
-| Who is meant     | Wikipedia passages from [GAP](https://github.com/google-research-datasets/gap-coreference) (Apache 2.0) | 86.0%         | 95.2%      | 60.8%         |
-| Indirect replies | Questions and replies from [Circa](https://github.com/google-research-datasets/circa) (CC BY 4.0)       | 93.8%         | 98.0%      | 81.2%         |
-| Opposites        | [SemAntoNeg](https://github.com/Helsinki-NLP/SemAntoNeg) (CC BY 4.0)                                    | 90.2%         | 98.8%      | 60.8%         |
-| Metaphors        | [Fig-QA](https://github.com/nightingal3/Fig-QA) (MIT)                                                   | 91.0%         | 99.2%      | 57.2%         |
-| Requests         | [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0)                                               | 95.9%         | 98.8%      | 86.4%         |
+| Sentiment        | Tweets from [TweetEval](https://github.com/cardiffnlp/tweeteval)                                        | 69.5%         | 73.1%      | 62.1%         |
+| Emotion          | Tweets from TweetEval                                                                                   | 82.7%         | 85.1%      | 75.1%         |
+| Irony            | Tweets from TweetEval                                                                                   | 75.4%         | 87.2%      | 56.8%         |
+| Who is meant     | Wikipedia passages from [GAP](https://github.com/google-research-datasets/gap-coreference) (Apache 2.0) | 88.5%         | 94.3%      | 72.0%         |
+| Indirect replies | Questions and replies from [Circa](https://github.com/google-research-datasets/circa) (CC BY 4.0)       | 92.4%         | 97.8%      | 75.1%         |
+| Opposites        | [SemAntoNeg](https://github.com/Helsinki-NLP/SemAntoNeg) (CC BY 4.0)                                    | 89.0%         | 98.2%      | 57.4%         |
+| Metaphors        | [Fig-QA](https://github.com/nightingal3/Fig-QA) (MIT)                                                   | 89.7%         | 99.1%      | 59.0%         |
+| Requests         | [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0)                                               | 97.1%         | 99.4%      | 86.4%         |
+| Emoji            | Tweets from TweetEval, with the emoji taken out                                                         | 46.6%         | 56.4%      | 27.4%         |
+| Offensive or not | Tweets from TweetEval                                                                                   | 71.2%         | 75.8%      | 62.0%         |
 
 The labels are drawn as evenly as each set allows, the options are shuffled, and the
-draw always gives the same questions. A guess gets half right on Irony and
-Metaphors and a third on the rest. For Emotion the wrong options are two of the other
-three emotions. For Requests they come from the same subject, such as two other
-things people ask a bank.
+draw always gives the same questions. A guess gets half right on Irony, Metaphors and
+Offensive or not, and a third on the rest. For Emotion the wrong options are two of the
+other three emotions, and for Emoji two of the other nineteen in the set. For Requests
+they come from the same subject, such as two other things people ask a bank. The irony and
+offensive test sets were too small for 1,000 even questions, so the rest come from the
+validation part of the same sets.
 
 The likely range beside each score is a 95% Wilson interval. The models answered the
 same questions, so two of them can also be compared one question at a time, with an
 exact McNemar test:
 
-| Compared with DeepSeek V4.1 Flash | Only it was right | Only DeepSeek was right | p      |
-| --------------------------------- | ----------------- | ----------------------- | ------ |
-| Claude Opus 5.6                   | 62                | 25                      | 0.0001 |
-| GPT-6.2 Sol                       | 50                | 29                      | 0.02   |
-| Claude Sonnet 5.6                 | 52                | 41                      | 0.30   |
-| Gemini 4 Hydrogen                 | 57                | 49                      | 0.50   |
+| Compared with DeepSeek V4.1 Flash | Only it was right | Only DeepSeek was right | p             |
+| --------------------------------- | ----------------- | ----------------------- | ------------- |
+| Claude Opus 5.6                   | 493               | 301                     | below 0.00001 |
+| GPT-6.2 Sol                       | 392               | 330                     | 0.02          |
+| Claude Sonnet 5.6                 | 414               | 376                     | 0.19          |
+| Gemini 4 Hydrogen                 | 422               | 437                     | 0.63          |
+| GPT-6 Luna                        | 307               | 409                     | 0.0002        |
 
-So the first lead is very unlikely to be luck, the second probably is not, and the last
-two could be.
+So the first lead is very unlikely to be luck, the second probably is not, and the next
+two could be. DeepSeek V4.1 Flash is ahead of GPT-6 Luna and of every other model with open
+weights.
 
-The app's own sentiment model took the 250 sentiment tweets as well. It got 74.0%
-right. Claude Opus 5.6 got 74.8%, GPT-6.2 Sol got the same 74.0% and the other 19 got
-less. This is not an even contest. The small model learned from 45,615 tweets of the
-same kind, labelled to the same rules, while the others had one line of instructions.
+Three open models voting did no better than the best of them. The majority of DeepSeek V4.1
+Flash, Muse Glimmer 1.5 and Mistral 5 Flash was right 84.2% of the time, the same as
+DeepSeek V4.1 Flash alone, for more than three times the price.
 
-How far to trust it: every model answered once, so a repeat would move the scores a
-little. The sets are public, and a model may have seen some of them in training.
-All 21 models got the same 45 questions wrong, 30 of them about sentiment, and many of
-those are tweets where people could fairly disagree. Nemotron 3.5 Lightning gave no
-letter on 130 questions, most likely because it was still thinking when it reached the
-limit of 1,400 tokens. They count as wrong, so it may do better with a longer one. Each
-answer was one letter, which says little about how well a model writes.
+The app's own sentiment model took the 1,000 sentiment tweets as well. It got 70.6%
+right, more than 11 of the 21. The best, GPT-6.2 Sol, got 73.1%. This is not an even
+contest. The small model learned from 45,615 tweets of the same kind, labelled to the same
+rules, while the others had one line of instructions.
+
+How far to trust it:
+
+- The sets are public, and a model may have seen some of them in training.
+- All 21 models got the same 266 questions wrong, 247 of them about tweets. Many of those are tweets where people could fairly disagree, or an emoji nobody could work out from the words.
+- Nemotron 3.5 Lightning gave no letter on 1,052 questions, because it was still thinking when it reached the limit of 1,400 tokens. They count as wrong, so it may do better with a longer one.
+- Gemini 4 Hydrogen gave no letter on 155 of the offensive tweets. In the replies that were checked, it said that it depends on who is reading. Those count as wrong too.
+- The emoji question was reworded once. At first it asked which emoji was in the tweet, and some models answered, fairly, that they could not see one. It now says that the emoji was taken out, and all 21 models answered it again. Their first answers were dropped.
+- The costs are from before that change. With the new wording, some models thought for longer on the emoji questions, so a run today would cost a little more.
+- Each answer was one letter, which says little about how well a model writes.
+
+An earlier run on the same day used the first 250 questions of eight of the skills. Its scores
+were higher, up to 92.3%, because the two skills added since are among the hardest.
 
 The tweets are not copied into this repo. The script downloads them.
 
@@ -400,6 +416,49 @@ The tweets are not copied into this repo. The script downloads them.
 cd frontend
 npm run study:public
 npm run study:own
+```
+
+## Do models give the same answer twice?
+
+A model that knows the answer should not care which letter it sits behind. This puts
+1,000 of the public questions, 100 for each skill, to the same 21 models again with every
+option in a different place.
+
+| Model                      | Same option both times | Right the first time | Right the second time |
+| -------------------------- | ---------------------- | -------------------- | --------------------- |
+| GPT-6.2 Sol                | 97.7%                  | 85.6%                | 86.1%                 |
+| Claude Opus 5.6            | 97.2%                  | 87.0%                | 86.4%                 |
+| DeepSeek V4.1 Flash        | 95.9%                  | 84.6%                | 85.0%                 |
+| Gemini 4 Hydrogen          | 94.9%                  | 84.2%                | 84.2%                 |
+| Gemma 4 26B                | 94.9%                  | 83.0%                | 82.8%                 |
+| Claude Sonnet 5.6          | 94.1%                  | 85.0%                | 84.6%                 |
+| Muse Glimmer 1.5           | 93.7%                  | 83.6%                | 83.0%                 |
+| Mistral 5 Flash            | 93.4%                  | 82.3%                | 82.7%                 |
+| GPT-6 Luna                 | 93.0%                  | 83.2%                | 83.9%                 |
+| gpt-oss 120B               | 93.0%                  | 81.0%                | 81.6%                 |
+| Inkling 2 Mini             | 92.0%                  | 82.1%                | 81.2%                 |
+| Qwen4 35B                  | 91.9%                  | 83.9%                | 84.8%                 |
+| Gemini 3.5 Flash Lite      | 91.7%                  | 84.0%                | 82.8%                 |
+| Llama 3.3 70B              | 91.0%                  | 79.8%                | 79.4%                 |
+| Mistral 5 Nano             | 90.6%                  | 82.4%                | 81.5%                 |
+| gpt-oss 20B                | 89.5%                  | 79.9%                | 81.0%                 |
+| Claude Haiku 5.5           | 82.6%                  | 76.4%                | 76.3%                 |
+| Nemotron 3.5 Lightning 30B | 81.6%                  | 76.9%                | 77.6%                 |
+| Llama 3.1 8B               | 80.6%                  | 73.4%                | 72.4%                 |
+| Ministral 8B               | 76.7%                  | 68.5%                | 69.8%                 |
+| Ministral 3B               | 69.1%                  | 67.1%                | 67.0%                 |
+
+No score moved by more than 1.3 points, so the ranking above does not rest on where the
+options happened to be. The single answers are less steady. On average a model chose the same
+option 89.8% of the time, and the smallest ones changed their minds most.
+
+How far to trust it: a model can also give a different answer when nothing has moved, and this
+does not tell the two apart. Choosing the same option twice is not the same as being right.
+[Every answer](../frontend/src/study/public/again.json) is in the repo.
+
+```bash
+cd frontend
+npm run study:again
 ```
 
 ## How much of a study score is chance?

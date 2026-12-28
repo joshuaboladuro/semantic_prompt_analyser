@@ -174,32 +174,33 @@ Every number the app shows about itself comes from a test in this repo. Open
 
 ![Nineteen tests as one figure each, in four groups, with the sentiment one open and a table of what the model said for each label people gave](docs/screenshots/evals.png)
 
-| What is tested                     | How                                                                                         | Result                                                                                                                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sentiment                          | 12,284 public test tweets the model never saw                                               | 68.3% accuracy, 69.3% macro recall                                                                                                                                                        |
-| Honest percentages                 | Claimed confidence against how often it was right, on the same tweets                       | Average gap cut from 13.9 points to 4.0                                                                                                                                                   |
-| Noticing another language          | 136,423 phrases in 50 languages, and 11,826 English tweets                                  | 99.3% noticed, and 0.6% of the English tweets wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english))                                         |
-| Emotions                           | 5,427 public comments labelled by people                                                    | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                                                     |
-| Intent                             | 7,081 public texts that people had already sorted, six of the seven intents                 | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                                                     |
-| Tone                               | 1,792 public comments that people marked as angry, excited or neutral                       | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))                                         |
-| Topic                              | 12,952 public customer support requests, seven topics                                       | 72.5% right                                                                                                                                                                               |
-| Close in meaning                   | 1,379 public pairs of sentences that people scored for how alike they are                   | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                                           |
-| Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                        | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
-| Themes                             | 200 batches of public questions that people sorted into topics                              | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
-| Language understanding, at scale   | 2,000 public questions labelled by people, 750 of them about real tweets, put to 21 models  | 92.3% right for the best closed model and 90.5% for the best open one ([the language study](#the-language-study))                                                                         |
-| Language understanding             | 64 questions on eight skills, put to 20 open and closed models                              | [The language study](#the-language-study)                                                                                                                                                 |
-| Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
-| Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
-| Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                  | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
-| Picking the right tool in the chat | 52 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 94.2% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
-| Kinder rewrites                    | 40 negative public comments, rewritten by the same small model                              | 92.5% came out less negative, but only 25.0% passed the same point check ([details](docs/evaluations.md#is-a-kinder-rewrite-really-kinder-and-still-the-same-message))                    |
-| Spotting a made up sentence        | 5,509 sentences from 875 answers, marked by people                                          | 56.9% of the made up ones flagged, and 12.9% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
-| Answers from your text             | Each sentence of a Model lab answer against the passages it was given                       | Shown on every answer                                                                                                                                                                     |
-| Made up citations                  | Citations to a passage that was never given                                                 | Pointed out on the answer                                                                                                                                                                 |
-| Rewrites                           | The rewrite scored beside the original, and whether the two make the same point             | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
-| Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
+| What is tested                     | How                                                                                           | Result                                                                                                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sentiment                          | 12,284 public test tweets the model never saw                                                 | 68.3% accuracy, 69.3% macro recall                                                                                                                                                        |
+| Honest percentages                 | Claimed confidence against how often it was right, on the same tweets                         | Average gap cut from 13.9 points to 4.0                                                                                                                                                   |
+| Noticing another language          | 136,423 phrases in 50 languages, and 11,826 English tweets                                    | 99.3% noticed, and 0.6% of the English tweets wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english))                                         |
+| Emotions                           | 5,427 public comments labelled by people                                                      | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                                                     |
+| Intent                             | 7,081 public texts that people had already sorted, six of the seven intents                   | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                                                     |
+| Tone                               | 1,792 public comments that people marked as angry, excited or neutral                         | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))                                         |
+| Topic                              | 12,952 public customer support requests, seven topics                                         | 72.5% right                                                                                                                                                                               |
+| Close in meaning                   | 1,379 public pairs of sentences that people scored for how alike they are                     | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                                           |
+| Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                          | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
+| Themes                             | 200 batches of public questions that people sorted into topics                                | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
+| Language understanding, at scale   | 10,000 public questions labelled by people, 5,000 of them about real tweets, put to 21 models | 86.2% right for the best closed model and 84.2% for the best open one ([the language study](#the-language-study))                                                                         |
+| Asked twice                        | 1,000 of those questions again with the options moved, put to the same 21 models              | The steadiest chose the same option 97.7% of the time, and the least steady 69.1% ([details](docs/evaluations.md#do-models-give-the-same-answer-twice))                                   |
+| Language understanding             | 64 questions on eight skills, put to 20 open and closed models                                | [The language study](#the-language-study)                                                                                                                                                 |
+| Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop       | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
+| Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time              | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
+| Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                    | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
+| Picking the right tool in the chat | 52 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits   | 94.2% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
+| Kinder rewrites                    | 40 negative public comments, rewritten by the same small model                                | 92.5% came out less negative, but only 25.0% passed the same point check ([details](docs/evaluations.md#is-a-kinder-rewrite-really-kinder-and-still-the-same-message))                    |
+| Spotting a made up sentence        | 5,509 sentences from 875 answers, marked by people                                            | 56.9% of the made up ones flagged, and 12.9% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
+| Answers from your text             | Each sentence of a Model lab answer against the passages it was given                         | Shown on every answer                                                                                                                                                                     |
+| Made up citations                  | Citations to a passage that was never given                                                   | Pointed out on the answer                                                                                                                                                                 |
+| Rewrites                           | The rewrite scored beside the original, and whether the two make the same point               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
+| Made up scores                     | Any score in a chat answer that no step measured                                              | Gets a note under it                                                                                                                                                                      |
 
-The first eighteen can be repeated from [`training/`](training), `npm run study`
+The first nineteen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).
@@ -209,34 +210,35 @@ How each test was run, and how far to trust it, is in [`docs/evaluations.md`](do
 The rest of the app reads tone from words. The Study tab asks how well language
 models do with the parts of meaning that are not in the words.
 
-### 2,000 questions that people labelled
+### 10,000 questions that people labelled
 
-Twenty one models, 14 of them with open weights, each answered the same 2,000
-multiple choice questions on 28 December 2026. That is 42,000 answers. The
-questions come from six public sets that people wrote or labelled, 250 for each
-of eight skills, and three of the skills use 750 real tweets between them.
+Twenty one models, 14 of them with open weights, each answered the same 10,000
+multiple choice questions on 28 December 2026. That is 210,000 answers. The
+questions come from six public sets that people wrote or labelled, 1,000 for each
+of ten skills, and five of the skills use 5,000 real tweets between them.
 
-![A table of twenty one models by share right, with the likely range of each and a shaded figure for each of the eight skills](docs/screenshots/public-study.png)
+![A table of twenty one models by share right, with the likely range of each and a shaded figure for each of the ten skills](docs/screenshots/public-study.png)
 
-| Model               | Weights | Right | Likely range   | Cost of 1,000 answers |
-| ------------------- | ------- | ----- | -------------- | --------------------- |
-| Claude Opus 5.6     | Closed  | 92.3% | 91.0% to 93.4% | $0.88                 |
-| GPT-6.2 Sol         | Closed  | 91.5% | 90.2% to 92.6% | $0.24                 |
-| Claude Sonnet 5.6   | Closed  | 91.0% | 89.7% to 92.2% | $0.49                 |
-| Gemini 4 Hydrogen   | Closed  | 90.8% | 89.5% to 92.0% | $0.99                 |
-| DeepSeek V4.1 Flash | Open    | 90.5% | 89.1% to 91.7% | $0.09                 |
-| Muse Glimmer 1.5    | Open    | 89.9% | 88.5% to 91.1% | $0.19                 |
-| Qwen4 35B           | Open    | 88.8% | 87.3% to 90.1% | $0.03                 |
+| Model                 | Weights | Right | Likely range   | Cost of 1,000 answers |
+| --------------------- | ------- | ----- | -------------- | --------------------- |
+| Claude Opus 5.6       | Closed  | 86.2% | 85.5% to 86.8% | $0.98                 |
+| GPT-6.2 Sol           | Closed  | 84.9% | 84.1% to 85.5% | $0.24                 |
+| Claude Sonnet 5.6     | Closed  | 84.6% | 83.9% to 85.3% | $0.51                 |
+| DeepSeek V4.1 Flash   | Open    | 84.2% | 83.5% to 84.9% | $0.12                 |
+| Gemini 4 Hydrogen     | Closed  | 84.1% | 83.3% to 84.8% | $1.16                 |
+| GPT-6 Luna            | Closed  | 83.2% | 82.5% to 83.9% | $0.03                 |
+| Muse Glimmer 1.5      | Open    | 82.8% | 82.1% to 83.6% | $0.20                 |
+| Gemini 3.5 Flash Lite | Closed  | 82.5% | 81.8% to 83.3% | $0.12                 |
 
 What stood out:
 
-- **An open model came close to the best.** DeepSeek V4.1 Flash finished 1.8 points behind Claude Opus 5.6, for about a tenth of the price. Its gap to Claude Sonnet 5.6 and Gemini 4 Hydrogen is small enough to be luck.
-- **The app's own small model held up on tweets.** On the 250 sentiment tweets it got 74.0% right, more than 19 of the 21 language models, from a 23 MB file that runs in the browser. It was trained on tweets labelled the same way, which helps it, and sentiment is all it does.
-- **Judging feeling is harder than following meaning.** The models averaged 68.7% on sentiment and 93.8% on what an indirect reply means. All 21 disagreed with the label on 30 of the sentiment tweets, which may say as much about the labels as the models.
-- **The smallest models trip on opposites.** Asked which sentence means the same as "It's not bad at all", or others like it, Llama 3.1 8B and Ministral 3B got about 6 in 10 right, against 98.8% for Claude Opus 5.6.
+- **An open model came close to the best.** DeepSeek V4.1 Flash finished 1.9 points behind Claude Opus 5.6, for about an eighth of the price. Its gap to Claude Sonnet 5.6 and Gemini 4 Hydrogen is small enough to be luck.
+- **Tweets are the hard part.** Claude Opus 5.6 got 97.7% right on the five skills without tweets and 74.6% on the five with them. The best any model did at telling which emoji a writer had used was 56.4%.
+- **The app's own small model held up on sentiment.** On the 1,000 sentiment tweets it got 70.6% right, more than 11 of the 21 language models, from a 23 MB file that runs in the browser. It was trained on tweets labelled the same way, which helps it, and sentiment is all it does.
+- **A steady score can hide an unsteady model.** Asked 1,000 of the questions again with the options moved, no model's score changed by more than 1.3 points. Yet Ministral 3B chose a different option on 3 questions in 10, and GPT-6.2 Sol on about 1 in 40.
 
-How far to trust it: each model answered once. The sets are public, so a model may
-have met some of them in training, and people do not always agree on the labels.
+How far to trust it: the sets are public, so a model may have met some of them in
+training, and people do not always agree on the labels.
 There is more in [the write up](docs/evaluations.md#how-do-models-do-on-questions-people-labelled).
 [Every answer](frontend/src/study/public/results.json) is in the repo, and the study
 runs from [GitHub Actions](.github/workflows/public-study.yml) or with:
@@ -246,7 +248,8 @@ cd frontend
 MODEL_API_URL=https://openrouter.ai/api/v1 MODEL_API_KEY=your-key npm run study:public
 ```
 
-It cost about seven dollars. No new model is started once `SPEND_LIMIT` dollars are gone.
+One full run costs about 38 dollars. It stops once about `SPEND_LIMIT` dollars are gone, and
+running it again only asks what is still missing.
 
 ### 64 questions written for this project
 
