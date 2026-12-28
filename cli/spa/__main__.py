@@ -123,6 +123,18 @@ def check_paths(source: Path | None, *outputs: Path | None) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        code = run(argv)
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:
+        # Whatever was reading the output, such as head, has seen enough. Python writes out what
+        # is left as it closes, so that goes nowhere instead of failing again.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
+
+
+def run(argv: list[str] | None) -> int:
     # Windows gives output sent to a file an encoding without emoji, which would stop the run.
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(errors="replace")
@@ -178,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     write_csv(output, header, rows)
 
     breakdown = break_down(results, args.by, loaded.groups) if loaded.groups else None
+    if args.report:
+        args.report.write_text(markdown_report(results, themes, breakdown), encoding="utf-8")
     print(printable(summarise(results)))
     if breakdown:
         print(printable("\n" + summarise_groups(breakdown)))
@@ -185,7 +199,6 @@ def main(argv: list[str] | None = None) -> int:
         print(printable("\n" + summarise_themes(texts, themes)))
     print(f"\nWrote {output}")
     if args.report:
-        args.report.write_text(markdown_report(results, themes, breakdown), encoding="utf-8")
         print(f"Wrote {args.report}")
     return 0
 

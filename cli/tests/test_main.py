@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import csv
 import io
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -250,3 +253,25 @@ def test_prints_what_it_can_where_the_output_cannot_hold_emoji(
 def test_scores_text_typed_with_a_damaged_character(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--text", "The caf\udce9 was awful"]) == 0
     assert "negative" in capsys.readouterr().out
+
+
+def test_finishes_quietly_when_the_reader_of_its_output_stops_early(
+    reviews: Path, tmp_path: Path
+) -> None:
+    report = tmp_path / "report.md"
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    try:
+        run = subprocess.run(
+            [sys.executable, "-m", "spa", str(reviews), "--no-emotions", "--report", str(report)],
+            stdout=write_end,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+    finally:
+        os.close(write_end)
+
+    # The model runtime may print a warning of its own about the machine.
+    assert "BrokenPipeError" not in run.stderr
+    assert run.returncode == 0
+    assert report.exists()
