@@ -5,6 +5,9 @@ const CACHE_FOR_A_YEAR = [{ key: "Cache-Control", value: "public, max-age=315360
 const nextConfig = {
   // The Docker image sets this so it only carries the files the server needs.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+  // Without these, starting the app leaves a file in the folder that nobody asked for.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     // Transformers.js also ships Node only backends that the browser bundle must skip.
     resolveAlias: {
