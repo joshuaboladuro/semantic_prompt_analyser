@@ -1,0 +1,41 @@
+name: Public language study
+
+# Started by hand, because it asks paid models. The key is a repository secret.
+on:
+  workflow_dispatch:
+    inputs:
+      spend_limit:
+        description: Start no new model after this many dollars
+        default: "7"
+
+permissions:
+  contents: read
+
+concurrency: public-study
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run study:public
+        env:
+          MODEL_API_URL: https://ai-gateway.vercel.sh/v1
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          REASONING_EFFORT: low
+          SPEND_LIMIT: ${{ inputs.spend_limit }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-study
+          path: frontend/src/study/public/results.json

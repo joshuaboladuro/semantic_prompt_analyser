@@ -120,3 +120,13 @@ def test_input_that_cannot_be_sent_back_is_refused(api: ModuleType, body: str) -
     response = _post(api, "/analyse", body)
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "text"]
+
+
+def test_batch_over_http_echoes_each_text_with_its_scores(api: ModuleType) -> None:
+    texts = ["Great work", "Not great"]
+    resp = TestClient(api.app).post("/analyse/batch", json={"texts": texts})
+    assert resp.status_code == 200
+    results = resp.json()["results"]
+    assert [item["text"] for item in results] == texts
+    for item in results:
+        assert sum(item["scores"].values()) == pytest.approx(1.0)
