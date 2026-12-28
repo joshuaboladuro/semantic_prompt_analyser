@@ -216,3 +216,25 @@ test("survives the browser translating the page", async ({ page }) => {
   await compare.getByRole("textbox").last().fill("This is not so good");
   await expect(compare).toContainText('Only the second version has a word like "not"');
 });
+
+test("keeps the charts and the chosen tab visible in high contrast", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium can switch high contrast on in a test.");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const batch = await openTab(page, "Batch");
+  await expect(batch).toContainText("Over time");
+
+  const colours = await batch
+    .locator("li [aria-hidden] div:empty")
+    .evaluateAll((bars) => [...new Set(bars.map((bar) => getComputedStyle(bar).backgroundColor))]);
+  expect(colours).toHaveLength(3);
+
+  const line = (name: string) =>
+    page
+      .getByRole("tab", { name })
+      .evaluate((tab) => getComputedStyle(tab).getPropertyValue("border-bottom-color"));
+  expect(await line("Batch")).not.toBe(await line("Search"));
+});
