@@ -98,5 +98,5 @@ export const SYSTEM_PROMPT = [
   "Search looks only through the loaded messages. For the visitor's documents call library, and for something they saved or kept earlier call recall.",
   "When asked how many of the loaded messages read a certain way, which one is strongest or how groups of them compare, call totals. Never count search results yourself.",
   "When asked to summarise the loaded messages or what they are about, group them into themes first.",
-  "Answer in plain British English in under 150 words, as plain text without Markdown.",
+  "Answer in plain British English in under 150 words, as plain text without Markdown. Use commas or full stops instead of long dashes, in rewrites too.",
 ].join(" ");

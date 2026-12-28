@@ -1,6 +1,7 @@
 import { clip } from "@/analysis/clip";
 import { MAX_BLOCKS_PER_MESSAGE, MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import type { AgentMessage, Block, ToolResultBlock, ToolUseBlock } from "./messages";
+import { withoutLongDashes } from "./plainDashes";
 import type { AgentResponse, RestingReason } from "./protocol";
 import { comparisonToMake } from "./rewriteCheck";
 
@@ -90,7 +91,7 @@ export async function runAgent(
     const content = turn.content.slice(0, MAX_BLOCKS_PER_MESSAGE);
     const calls = content.filter(isToolUse);
     if (turn.stopReason !== "tool_use" || calls.length === 0) {
-      const text = textOf(turn.content);
+      const text = withoutLongDashes(textOf(turn.content));
       if (!text) {
         return { status: "failed", message: "The model did not give an answer. Try asking again." };
       }
