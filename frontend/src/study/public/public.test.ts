@@ -5,6 +5,11 @@ import { drawEvenly, seededRandom, toQuestion } from "./pick";
 import results from "./results.json";
 import { likelyRange, scoreRun, summarise } from "./score";
 import summary from "./summary.json";
+import { TWEET_SKILLS } from "./tweets";
+
+test("knows which skills use tweets", () => {
+  expect(results.skills).toEqual(expect.arrayContaining(TWEET_SKILLS));
+});
 
 const MODEL = {
   id: "maker/model",
@@ -27,6 +32,17 @@ test("draws the same items for the same seed, as many from each group", () => {
 test("takes more from the other groups when one runs out", () => {
   const drawn = drawEvenly([..."aaaab"], (item) => item, 4, seededRandom(1));
   expect(drawn.sort()).toEqual(["a", "a", "a", "b"]);
+});
+
+test("starts a bigger draw with the items of a smaller one, and only then uses the spare ones", () => {
+  const items = [..."aaaabb"].map((group, index) => ({ group, index }));
+  const spare = [{ group: "b", index: 6 }];
+  const draw = (count: number) =>
+    drawEvenly(items, ({ group }) => group, count, seededRandom(1), spare);
+
+  expect(draw(6).slice(0, 3)).toEqual(draw(3));
+  expect(draw(4)).not.toContainEqual(spare[0]);
+  expect(draw(6)).toContainEqual(spare[0]);
 });
 
 test("says so when there are too few items", () => {

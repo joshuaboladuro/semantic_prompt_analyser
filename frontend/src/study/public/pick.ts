@@ -29,15 +29,19 @@ export function shuffled<T>(items: T[], random: Random): T[] {
   return result;
 }
 
-/** Draws from each group in turn, so a common label cannot crowd out a rare one. */
+/**
+ * Draws from each group in turn, so a common label cannot crowd out a rare one. The spare items
+ * are only drawn once a group has run out. A bigger draw starts with the same items.
+ */
 export function drawEvenly<T>(
   items: T[],
   groupOf: (item: T) => string,
   count: number,
   random: Random,
+  spare: T[] = [],
 ): T[] {
   const groups = new Map<string, T[]>();
-  for (const item of shuffled(items, random)) {
+  for (const item of [...shuffled(items, random), ...spare]) {
     groups.set(groupOf(item), [...(groups.get(groupOf(item)) ?? []), item]);
   }
   const queues = [...groups.keys()].sort().map((name) => groups.get(name)!);

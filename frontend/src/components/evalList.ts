@@ -10,12 +10,14 @@ import themes from "@/evals/themes.json";
 import tone from "@/evals/tone.json";
 import toolUse from "@/evals/toolUse.json";
 import { SMALL_MODEL_SCORES } from "@/study/harder";
+import again from "@/study/public/again-summary.json";
 import publicStudy from "@/study/public/summary.json";
 import { QUESTIONS, SCORES } from "@/study/study";
 import calibration from "../../public/models/sentiment/calibration.json";
 import language from "../../public/models/language/metrics.json";
 import topics from "../../public/models/labels/metrics.json";
 import sentiment from "../../public/models/sentiment/metrics.json";
+import { AgainCheck } from "./AgainCheck";
 import { BackedCheck } from "./BackedCheck";
 import { ConfidenceCheck } from "./ConfidenceCheck";
 import { EmotionCheck } from "./EmotionCheck";
@@ -155,6 +157,12 @@ export const EVAL_GROUPS = [
         figure: percent(publicStudy.scores[0].right),
         meaning: "right, best model",
         Detail: PublicStudyCheck,
+      },
+      {
+        name: "Asked twice",
+        figure: percent(again.scores[0].same),
+        meaning: "same answer, best model",
+        Detail: AgainCheck,
       },
       {
         name: "Language study",

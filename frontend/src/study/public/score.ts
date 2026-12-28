@@ -3,7 +3,7 @@ import type { Question } from "../study";
 
 export interface PublicRun {
   model: string;
-  /** One letter for each question, or a mark for a reply without one. */
+  /** One letter for each question, a mark for a reply without one, or a space if not asked yet. */
   letters: string;
   medianMilliseconds: number;
   inputTokens: number;

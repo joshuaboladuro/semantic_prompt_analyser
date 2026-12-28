@@ -7,6 +7,8 @@ const NO_ANSWER = "-";
 const REFUSED = { letter: "!", milliseconds: 0, inputTokens: 0, outputTokens: 0 };
 const AT_ONCE = 6;
 const ATTEMPTS = 6;
+/** Without a limit, one lost reply would hold up the whole run. */
+const LONGEST_WAIT_MS = 60_000;
 
 const INSTRUCTIONS =
   "You will read a short text and a question about it with three options. Reply with the letter of the best option and nothing else.";
@@ -16,10 +18,27 @@ function toPrompt({ text, question, options }) {
   return `Text: ${text}\n\nQuestion: ${question}\n${choices}`;
 }
 
-/** The letter a reply settles on. A reply without one is marked as wrong. */
-function readLetter(reply) {
-  const answer = reply.replace(/^[\s\S]*<\/think>/, "").trim();
+// An emoji can come with a hidden character after it that only changes how it is drawn.
+const plain = (text) => text.replaceAll("\uFE0F", "").trim();
+
+/**
+ * The letter a reply settles on, or the letter of the option it repeats word for word. A reply
+ * with neither is marked as wrong.
+ */
+export function readLetter(reply, options) {
+  const answer = plain(reply.replace(/^[\s\S]*<\/think>/, ""));
+  const repeated = options.findIndex((option) => plain(option) === answer);
+  if (repeated !== -1) return LETTERS[repeated];
   return answer.match(/(?:^|[^A-Za-z'])([ABC])(?![A-Za-z'])/)?.[1] ?? NO_ANSWER;
+}
+
+const oddReplies = new Map();
+
+/** Prints the first few replies without a letter, to show whether the question is at fault. */
+function noteOddReply(model, reason, reply) {
+  const seen = oddReplies.get(model) ?? 0;
+  oddReplies.set(model, seen + 1);
+  if (seen < 4) console.log(`${model} gave no letter (${reason}): ${reply.slice(0, 80)}`);
 }
 
 async function askOnce(model, item, instructions) {
@@ -27,6 +46,7 @@ async function askOnce(model, item, instructions) {
   const started = performance.now();
   const response = await fetch(`${BASE_URL}/chat/completions`, {
     method: "POST",
+    signal: AbortSignal.timeout(LONGEST_WAIT_MS),
     headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` },
     body: JSON.stringify({
       model,
@@ -44,8 +64,11 @@ async function askOnce(model, item, instructions) {
     throw error;
   }
   const { choices, usage } = await response.json();
+  const reply = choices[0].message.content ?? "";
+  const letter = readLetter(reply, item.options);
+  if (letter === NO_ANSWER) noteOddReply(model, choices[0].finish_reason, reply);
   return {
-    letter: readLetter(choices[0].message.content ?? ""),
+    letter,
     milliseconds: Math.round(performance.now() - started),
     inputTokens: usage.prompt_tokens,
     outputTokens: usage.completion_tokens,
@@ -77,7 +100,7 @@ export async function runModel(model, questions, settings = {}) {
       replies[index] = await ask(model, questions[index], settings);
     }
   }
-  await Promise.all(Array.from({ length: AT_ONCE }, work));
+  await Promise.all(Array.from({ length: settings.atOnce ?? AT_ONCE }, work));
   return {
     model,
     letters: replies.map((reply) => reply.letter).join(""),

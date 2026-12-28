@@ -5,8 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       spend_limit:
-        description: Start no new model after this many dollars
-        default: "7"
+        description: Stop after about this many dollars
+        default: "30"
+
+      study:
+        description: The whole study, or a second go with the options moved
+        type: choice
+        options: [public, again]
 
 permissions:
   contents: read
@@ -16,7 +21,7 @@ concurrency: public-study
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     defaults:
       run:
         working-directory: frontend
@@ -28,7 +33,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run study:public
+      - run: npm run study:${{ inputs.study }}
         env:
           MODEL_API_URL: https://ai-gateway.vercel.sh/v1
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
@@ -41,3 +46,5 @@ jobs:
           path: |
             frontend/src/study/public/results.json
             frontend/src/study/public/summary.json
+            frontend/src/study/public/again.json
+            frontend/src/study/public/again-summary.json

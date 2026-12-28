@@ -1,0 +1,132 @@
+{
+  "ranOn": "2026-12-28",
+  "asked": 1000,
+  "scores": [
+    {
+      "id": "openai/gpt-6.2-sol",
+      "same": 0.977,
+      "first": 0.856,
+      "second": 0.861
+    },
+    {
+      "id": "anthropic/claude-opus-5.6",
+      "same": 0.972,
+      "first": 0.87,
+      "second": 0.864
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "same": 0.959,
+      "first": 0.846,
+      "second": 0.85
+    },
+    {
+      "id": "google/gemini-4-hydrogen",
+      "same": 0.949,
+      "first": 0.842,
+      "second": 0.842
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it",
+      "same": 0.949,
+      "first": 0.83,
+      "second": 0.828
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.6",
+      "same": 0.941,
+      "first": 0.85,
+      "second": 0.846
+    },
+    {
+      "id": "meta/muse-glimmer-1.5",
+      "same": 0.937,
+      "first": 0.836,
+      "second": 0.83
+    },
+    {
+      "id": "mistral/mistral-5-flash",
+      "same": 0.934,
+      "first": 0.823,
+      "second": 0.827
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "same": 0.93,
+      "first": 0.832,
+      "second": 0.839
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "same": 0.93,
+      "first": 0.81,
+      "second": 0.816
+    },
+    {
+      "id": "thinkingmachines/inkling-2-mini",
+      "same": 0.92,
+      "first": 0.821,
+      "second": 0.812
+    },
+    {
+      "id": "alibaba/qwen4-35b-a3b",
+      "same": 0.919,
+      "first": 0.839,
+      "second": 0.848
+    },
+    {
+      "id": "google/gemini-3.5-flash-lite",
+      "same": 0.917,
+      "first": 0.84,
+      "second": 0.828
+    },
+    {
+      "id": "meta/llama-3.3-70b",
+      "same": 0.91,
+      "first": 0.798,
+      "second": 0.794
+    },
+    {
+      "id": "mistral/mistral-5-nano",
+      "same": 0.906,
+      "first": 0.824,
+      "second": 0.815
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "same": 0.895,
+      "first": 0.799,
+      "second": 0.81
+    },
+    {
+      "id": "anthropic/claude-haiku-5.5",
+      "same": 0.826,
+      "first": 0.764,
+      "second": 0.763
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning",
+      "same": 0.816,
+      "first": 0.769,
+      "second": 0.776
+    },
+    {
+      "id": "meta/llama-3.1-8b",
+      "same": 0.806,
+      "first": 0.734,
+      "second": 0.724
+    },
+    {
+      "id": "mistral/ministral-8b",
+      "same": 0.767,
+      "first": 0.685,
+      "second": 0.698
+    },
+    {
+      "id": "mistral/ministral-3b",
+      "same": 0.691,
+      "first": 0.671,
+      "second": 0.67
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import own from "@/study/public/own.json";
 import summary from "@/study/public/summary.json";
+import { TWEET_SKILLS } from "@/study/public/tweets";
 import { Card } from "./Card";
 import { Meter } from "./Meter";
 import { Pill } from "./Pill";
@@ -14,6 +15,7 @@ import { percent } from "./ShareList";
 type Score = (typeof summary.scores)[number];
 
 const { asked, scores, skills } = summary;
+const count = (value: number) => value.toLocaleString("en-GB");
 const perSkill = asked / skills.length;
 const SENTIMENT = skills.indexOf("Sentiment");
 const ownShare = own.right / own.asked;
@@ -30,14 +32,15 @@ const FILTERS = [
 
 const INFO = (
   <>
-    {perSkill} questions for each of {skills.length} skills, drawn by a fixed rule from public sets
-    that people wrote or labelled, with the labels as evenly spread as they allow. The first three
-    skills use {perSkill * 3} real tweets. Every model saw the same questions in the same order,
-    once, and an answer without a letter counts as wrong. Guessing scores half on Irony and
-    Metaphors, and a third on the rest. The small range is where a score would likely land with
-    other questions like these. Nemotron gave no letter on 130 questions, most likely because it ran
-    out of room while still thinking. People do not always agree on labels like these, so nobody
-    would score 100%, and a model may have met some of these public sets while it was trained.
+    {count(perSkill)} questions for each of {skills.length} skills, drawn by a fixed rule from
+    public sets that people wrote or labelled, with the labels as evenly spread as they allow.{" "}
+    {TWEET_SKILLS.length} of the skills use {count(perSkill * TWEET_SKILLS.length)} real tweets
+    between them. Every model saw the same questions in the same order, once, and an answer without
+    a letter counts as wrong. Guessing scores half on Irony, Metaphors and Offensive or not, and a
+    third on the rest. The small range is where a score would likely land with other questions like
+    these. Nemotron gave no letter on 130 questions, most likely because it ran out of room while
+    still thinking. People do not always agree on labels like these, so nobody would score 100%, and
+    a model may have met some of these public sets while it was trained.
   </>
 );
 
@@ -48,7 +51,7 @@ export function PublicQuestions() {
 
   return (
     <Card aria-label="Public questions">
-      <Section title={`${asked.toLocaleString("en-GB")} questions people labelled`} info={INFO}>
+      <Section title={`${count(asked)} questions people labelled`} info={INFO}>
         <p className="text-sm text-soft">
           {best.model.name} did best, with {percent(best.right)} right.{" "}
           {best !== bestOpen && (
@@ -57,9 +60,9 @@ export function PublicQuestions() {
               .{" "}
             </>
           )}
-          On the sentiment tweets, this app&apos;s own 23 MB model got {percent(ownShare)} right,
-          more than {beaten} of the {scores.length} language models. It was trained on tweets
-          labelled the same way, which helps it here.
+          On the {count(own.asked)} sentiment tweets, this app&apos;s own 23 MB model got{" "}
+          {percent(ownShare)} right, more than {beaten} of the {scores.length} language models. It
+          was trained on tweets labelled the same way, which helps it here.
         </p>
         <div role="group" aria-label="Which models to show" className="mt-4 flex flex-wrap gap-2">
           {FILTERS.map(({ id, name }) => (
@@ -80,7 +83,7 @@ export function PublicQuestions() {
                 <th className="py-2 pr-3 text-left font-medium">Model</th>
                 <th className="min-w-32 px-2 py-2 text-left font-medium">Answers right</th>
                 {skills.map((skill) => (
-                  <th key={skill} className="min-w-[4.25rem] px-1 py-2 text-center font-medium">
+                  <th key={skill} className="min-w-[3.6rem] px-0.5 py-2 text-center font-medium">
                     {skill}
                   </th>
                 ))}

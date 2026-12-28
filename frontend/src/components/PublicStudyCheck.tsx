@@ -1,4 +1,5 @@
 import summary from "@/study/public/summary.json";
+import { TWEET_SKILLS } from "@/study/public/tweets";
 import { EvalDetail } from "./EvalDetail";
 import { percent, ShareList } from "./ShareList";
 
@@ -22,9 +23,9 @@ export function PublicStudyCheck() {
       finding={
         <>
           {scores.length} models answered {asked.toLocaleString("en-GB")} public questions each,
-          including {((asked / skills.length) * 3).toLocaleString("en-GB")} about real tweets.{" "}
-          {best.model.name} got {percent(best.right)} right, and the best with open weights,{" "}
-          {bestOpen.model.name}, got {percent(bestOpen.right)}. {hardest} was hardest, with{" "}
+          including {((asked / skills.length) * TWEET_SKILLS.length).toLocaleString("en-GB")} about
+          real tweets. {best.model.name} got {percent(best.right)} right, and the best with open
+          weights, {bestOpen.model.name}, got {percent(bestOpen.right)}. {hardest} was hardest, with{" "}
           {percent(hardestShare)} right across all of them.
         </>
       }
