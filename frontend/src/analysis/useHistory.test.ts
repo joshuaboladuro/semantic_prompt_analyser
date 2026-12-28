@@ -47,3 +47,35 @@ test("clearing forgets everything, including what was stored", () => {
   expect(result.current.history).toEqual([]);
   expect(renderHook(() => useHistory(null)).result.current.history).toEqual([]);
 });
+
+/** What the browser tells this tab once another one has written to the shared storage. */
+function savedElsewhere(results: SentimentResult[]) {
+  localStorage.setItem("history", JSON.stringify(results));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key: "history" }));
+  });
+}
+
+test("keeps what another tab saved in the meantime", () => {
+  const { result, rerender } = renderHook(({ current }) => useHistory(current), {
+    initialProps: { current: null as SentimentResult | null },
+  });
+  savedElsewhere([entry("From the other tab")]);
+
+  rerender({ current: entry("From this tab") });
+  act(() => vi.advanceTimersByTime(SETTLE_MS));
+
+  expect(result.current.history.map((item) => item.text)).toEqual([
+    "From this tab",
+    "From the other tab",
+  ]);
+});
+
+test("does not bring back what was cleared in another tab", () => {
+  const { result } = renderHook(() => useHistory(entry("Loved it")));
+  act(() => vi.advanceTimersByTime(SETTLE_MS));
+
+  savedElsewhere([]);
+
+  expect(result.current.history).toEqual([]);
+});

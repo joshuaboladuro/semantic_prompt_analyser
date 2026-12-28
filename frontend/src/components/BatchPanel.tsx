@@ -51,6 +51,8 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
   /** How many messages the last run was asked to score, when it was stopped before the end. */
   const [stoppedShortOf, setStoppedShortOf] = useState<number | null>(null);
   const stopper = useRef<AbortController | null>(null);
+  /** Goes up when the messages are replaced, so scoring that finishes late can tell. */
+  const edition = useRef(0);
 
   const lines = messagesFromLines(input);
   const messages = lines.slice(0, MAX_MESSAGES);
@@ -67,6 +69,8 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
   }, [results, scoredBeside, splitBy]);
 
   const replaceInput = (text: string, itsBeside = NOTHING_BESIDE) => {
+    edition.current += 1;
+    stopper.current?.abort();
     setInput(text);
     setNote(null);
     setBeside(itsBeside);
@@ -91,6 +95,7 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
     setDone(0);
     setStoppedShortOf(null);
     stopper.current = new AbortController();
+    const started = edition.current;
     try {
       const scored = await analyseInChunks(
         texts,
@@ -98,6 +103,8 @@ export function BatchPanel({ open = false, classify, readEmotions, embed, groupB
         setDone,
         stopper.current.signal,
       );
+      // A file can finish loading in the meantime, and then these are not its scores.
+      if (edition.current !== started) return;
       setResults(scored);
       setScoredBeside(besideFirst(scored.length, itsBeside));
       setStoppedShortOf(scored.length < texts.length ? texts.length : null);

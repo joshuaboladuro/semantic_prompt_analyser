@@ -174,3 +174,24 @@ test("lets a fourth model take the place of the first one picked", async () => {
   const picks = within(screen.getByRole("group", { name: /^Pick up to/ }));
   expect(picks.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
 });
+
+test("keeps what is typed while the text before it is being added", async () => {
+  let finish = () => {};
+  const slowEmbed = (texts: string[]) =>
+    new Promise<number[][]>((resolve) => {
+      finish = () => resolve(texts.map(() => [1, 0]));
+    });
+  render(<LabPanel open embed={slowEmbed} />);
+  const box = screen.getByLabelText<HTMLTextAreaElement>("Text to add to your library");
+  const add = await screen.findByRole("button", { name: "Add to library" });
+  fireEvent.change(box, { target: { value: "The first note." } });
+  await waitFor(() => expect(add.hasAttribute("disabled")).toBe(false));
+  fireEvent.click(add);
+  await screen.findByRole("button", { name: "Reading 0 of 1" });
+
+  fireEvent.change(box, { target: { value: "The second note." } });
+  finish();
+
+  await screen.findByRole("list", { name: "In your library" });
+  expect(box.value).toBe("The second note.");
+});

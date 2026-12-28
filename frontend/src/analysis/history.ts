@@ -1,7 +1,7 @@
 import { LABELS, type SentimentResult } from "./types";
 
 export const HISTORY_LIMIT = 8;
-const STORAGE_KEY = "history";
+export const STORAGE_KEY = "history";
 
 /** Puts the newest result first, drops an older copy of the same text and keeps the list short. */
 export function addToHistory(

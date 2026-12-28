@@ -78,7 +78,15 @@ export function SinglePanel({
   const words = useWordImpact(result?.overall ?? null, classify);
   const emotions = useReading(result?.overall.text ?? null, readEmotions);
   const labels = useLabels(result?.overall.text ?? null, shareLabels);
-  const { history, clear } = useHistory(result && text !== MIXED_EXAMPLE ? result.overall : null);
+  // While someone types, the result on screen can belong to the opening example or to half a sentence.
+  const upToDate = result?.overall.text === text.trim();
+  const { history, clear } = useHistory(
+    result && upToDate && result.overall.text !== MIXED_EXAMPLE ? result.overall : null,
+  );
+
+  // A long message takes seconds to score, and the old scores must not pass for its own.
+  const catchingUp = result !== null && !upToDate && !error && status.phase === "ready";
+  const fade = `transition-opacity ${catchingUp ? "opacity-40 delay-500" : ""}`;
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
@@ -133,28 +141,32 @@ export function SinglePanel({
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
       <Card className="lg:col-start-2 lg:row-span-3 lg:row-start-1" aria-label="Result">
         <ScoreAnnouncement result={result?.overall ?? null} />
-        <ResultPanel
-          result={result}
-          emotions={emotions}
-          emotionStatus={emotionStatus}
-          labels={{
-            requested: labels.requested,
-            onRequest: labels.request,
-            readings: labels.readings,
-            status: labelStatus,
-            onOwnLabels: labels.setOwnLabels,
-          }}
-          error={error}
-          hasText={text.trim().length > 0}
-          status={status}
-          onTryExample={() => setText(MIXED_EXAMPLE)}
-        />
+        <div aria-busy={catchingUp} className={fade}>
+          <ResultPanel
+            result={result}
+            emotions={emotions}
+            emotionStatus={emotionStatus}
+            labels={{
+              requested: labels.requested,
+              onRequest: labels.request,
+              readings: labels.readings,
+              status: labelStatus,
+              onOwnLabels: labels.setOwnLabels,
+            }}
+            error={error}
+            hasText={text.trim().length > 0}
+            status={status}
+            onTryExample={() => setText(MIXED_EXAMPLE)}
+          />
+        </div>
       </Card>
 
       {/* On a laptop the words and sentences sit under the text they point into, which also keeps the two columns near the same length. */}
       {result && !error && (
         <Card className="lg:col-start-1" aria-label="In the text">
-          <TextDetail words={words} sentences={result.sentences} />
+          <div className={fade}>
+            <TextDetail words={words} sentences={result.sentences} />
+          </div>
         </Card>
       )}
 

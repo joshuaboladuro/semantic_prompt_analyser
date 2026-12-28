@@ -448,3 +448,25 @@ test("opens on the made up examples and says so", async () => {
   expect(screen.queryByText(/These messages are made up/)).toBeNull();
   expect(screen.queryByRole("region", { name: "Batch results" })).toBeNull();
 });
+
+test("does not show old scores under a file that finished loading while they were counted", async () => {
+  const { classify, releaseChunk } = heldClassifier();
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
+  type("One\nTwo");
+  const upload = document.querySelector("input[type=file]")!;
+
+  fireEvent.change(upload, { target: { files: [new File(["Mine"], "mine.txt")] } });
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 2 messages" }));
+  await screen.findByText(/from mine.txt/);
+  releaseChunk();
+
+  expect(await screen.findByRole("button", { name: "Analyse 1 message" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Batch results" })).toBeNull();
+});

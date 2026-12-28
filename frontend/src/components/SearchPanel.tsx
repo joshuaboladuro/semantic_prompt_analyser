@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
 import { besideFirst, besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
@@ -60,6 +60,8 @@ export function SearchPanel({
     [hits, matches],
   );
   const scores = useScoresFor(textsToScore, classify);
+  /** Goes up when the messages are replaced, so reading that finishes late can tell. */
+  const edition = useRef(0);
 
   const lines = messagesFromLines(input);
   const messages = lines.slice(0, MAX_MESSAGES);
@@ -67,6 +69,7 @@ export function SearchPanel({
 
   // An index only matches the messages it was built from, so any edit throws it away.
   const replaceInput = (text: string, itsBeside = NOTHING_BESIDE) => {
+    edition.current += 1;
     onInput(text, itsBeside);
     setNote(null);
     onIndex(null);
@@ -90,8 +93,11 @@ export function SearchPanel({
   const run = async (texts: string[], itsBeside: Beside) => {
     setError(null);
     setDone(0);
+    const started = edition.current;
     try {
       const built = await buildIndex(texts, embed, setDone);
+      // A file can finish loading in the meantime, and then these are no longer its messages.
+      if (edition.current !== started) return;
       onIndex({ ...built, beside: besideFirst(texts.length, itsBeside) });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be read.");
