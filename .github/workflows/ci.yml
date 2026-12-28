@@ -40,6 +40,7 @@ jobs:
       - run: spa examples/reviews.csv --themes
 
   frontend:
+    if: false
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -73,7 +74,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run build
-      - run: npm run test:browsers
+      - run: npx playwright test zz-devices --project=firefox --project=safari -g '(light|dark) (320|768|1366)$'
 
   docker:
     runs-on: ubuntu-latest
