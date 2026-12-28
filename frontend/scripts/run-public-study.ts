@@ -3,7 +3,7 @@
 // Set MODEL_API_URL and MODEL_API_KEY, then: npm run study:public
 // SPEND_LIMIT stops it once about that many dollars are gone. Answers are saved as they come in,
 // so running it again only asks what is still missing.
-// With --again it puts 200 questions of each skill a second time, with the options moved.
+// With --again it puts 100 questions of each skill a second time, with the options moved.
 import { readFile, writeFile } from "node:fs/promises";
 import { costInDollars, type Model } from "../src/agent/models";
 import { moveOptions, pickAgain, summariseAgain } from "../src/study/public/again";

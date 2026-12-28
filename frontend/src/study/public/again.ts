@@ -2,7 +2,7 @@ import { LETTERS, type Question } from "../study";
 import type { PublicResults, PublicRun } from "./score";
 
 /** How many questions of each skill are asked a second time. */
-const PER_SKILL = 200;
+const PER_SKILL = 100;
 
 /** The same question with every option one place up, and the first one last. */
 export function moveOptions(question: Question): Question {

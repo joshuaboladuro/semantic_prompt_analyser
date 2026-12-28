@@ -20,8 +20,8 @@ test("moves every option, and keeps track of the right one", () => {
 test("takes the same number from each skill", () => {
   const items = Array.from({ length: 1000 }, (_, index) => index);
   const picked = pickAgain(items, 2);
-  expect(picked).toHaveLength(400);
-  expect(picked[200]).toBe(500);
+  expect(picked).toHaveLength(200);
+  expect(picked[100]).toBe(500);
 });
 
 test("asked the same questions both times, and has a summary that matches the letters", () => {
