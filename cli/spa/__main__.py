@@ -11,7 +11,9 @@ spa --text "Thanks so much, the new update is brilliant"
 from __future__ import annotations
 
 import argparse
+import io
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +34,13 @@ from .report import (
 from .themes import find_themes, theme_of_each_message
 
 REPO_MODELS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "models"
+# Every control character but the tab and the new line.
+_CONTROL_CODES = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def printable(text: str) -> str:
+    """Leave out codes that would let a message clear the screen or rename the window."""
+    return _CONTROL_CODES.sub("", text)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -114,6 +123,9 @@ def check_paths(source: Path | None, *outputs: Path | None) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows gives output sent to a file an encoding without emoji, which would stop the run.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
     args = build_parser().parse_args(argv)
     for option in ("by", "themes", "report"):
         if getattr(args, option) and args.text is not None:
@@ -131,12 +143,13 @@ def main(argv: list[str] | None = None) -> int:
         output = args.output or (args.file and args.file.with_suffix(".scored.csv"))
         check_paths(args.file, output, args.report)
         loaded = (
-            Loaded([args.text])
+            # A terminal can pass on half a character, which the models cannot read.
+            Loaded([args.text.encode("utf-8", "replace").decode()])
             if args.text is not None
             else read_file(args.file, args.column, args.by)
         )
     except (OSError, ValueError) as error:
-        print(f"spa: {error}", file=sys.stderr)
+        print(printable(f"spa: {error}"), file=sys.stderr)
         return 1
     texts = loaded.messages
     if not any(text.strip() for text in texts):
@@ -165,11 +178,11 @@ def main(argv: list[str] | None = None) -> int:
     write_csv(output, header, rows)
 
     breakdown = break_down(results, args.by, loaded.groups) if loaded.groups else None
-    print(summarise(results))
+    print(printable(summarise(results)))
     if breakdown:
-        print("\n" + summarise_groups(breakdown))
+        print(printable("\n" + summarise_groups(breakdown)))
     if themes is not None:
-        print("\n" + summarise_themes(texts, themes))
+        print(printable("\n" + summarise_themes(texts, themes)))
     print(f"\nWrote {output}")
     if args.report:
         args.report.write_text(markdown_report(results, themes, breakdown), encoding="utf-8")

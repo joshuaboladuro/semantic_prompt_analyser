@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import io
 from pathlib import Path
 
 import pytest
@@ -209,3 +210,43 @@ def test_a_folder_is_refused_in_plain_words(
 ) -> None:
     assert main([str(tmp_path)]) == 1
     assert "is a folder" in capsys.readouterr().err
+
+
+def test_control_codes_in_a_file_never_reach_the_terminal(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    messages = tmp_path / "messages.csv"
+    messages.write_text(
+        "text,\x1b[2Jarea\n\x1b]0;title\x07\x1b[2JThis is awful,\x1b[31mNorth\nI hate it\x9b2J,South\n",
+        encoding="utf-8",
+    )
+    assert main([str(messages), "--by", "\x1b[2Jarea", "--no-emotions"]) == 0
+    assert main([str(messages), "--column", "missing"]) == 1
+
+    printed = "".join(capsys.readouterr())
+    assert "This is awful" in printed
+    assert "North" in printed
+    assert "the file has: text" in printed
+    assert not {"\x1b", "\x07", "\x9b"} & set(printed)
+
+
+def test_prints_what_it_can_where_the_output_cannot_hold_emoji(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    messages = tmp_path / "messages.txt"
+    messages.write_text("I love it 🎉\n", encoding="utf-8")
+    report = tmp_path / "report.md"
+    # Windows gives a program this encoding when its output is sent to a file.
+    output = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr("sys.stdout", output)
+
+    assert main([str(messages), "--no-emotions", "--report", str(report)]) == 0
+
+    output.seek(0)
+    assert "I love it ?" in output.read()
+    assert "🎉" in report.read_text(encoding="utf-8")
+
+
+def test_scores_text_typed_with_a_damaged_character(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--text", "The caf\udce9 was awful"]) == 0
+    assert "negative" in capsys.readouterr().out
