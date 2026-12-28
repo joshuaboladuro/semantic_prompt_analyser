@@ -83,7 +83,7 @@ export function PublicQuestions() {
                 <th className="py-2 pr-3 text-left font-medium">Model</th>
                 <th className="min-w-32 px-2 py-2 text-left font-medium">Answers right</th>
                 {skills.map((skill) => (
-                  <th key={skill} className="min-w-[4.25rem] px-1 py-2 text-center font-medium">
+                  <th key={skill} className="min-w-[3.6rem] px-0.5 py-2 text-center font-medium">
                     {skill}
                   </th>
                 ))}
