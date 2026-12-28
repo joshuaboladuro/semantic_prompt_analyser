@@ -1,4 +1,6 @@
+import { clip } from "./clip";
 import { shareTenths } from "./percent";
+import { readable } from "./readable";
 
 /** A set of labels a text is matched against, and the sentence each label is tried in. */
 export interface LabelGroup {
@@ -52,7 +54,7 @@ export function parseOwnLabels(input: string): string[] {
   const seen = new Set<string>();
   const labels: string[] = [];
   for (const part of input.split(",")) {
-    const label = part.trim().slice(0, MAX_LABEL_LENGTH);
+    const label = clip(part.trim(), MAX_LABEL_LENGTH).trim();
     if (!label || seen.has(label.toLowerCase())) continue;
     seen.add(label.toLowerCase());
     labels.push(label);
@@ -75,6 +77,30 @@ export interface RankedLabels {
 /** Puts the pipeline's scores back in the order the labels were asked in. */
 export function inAskedOrder(asked: string[], ranked: RankedLabels): number[] {
   return asked.map((label) => ranked.scores[ranked.labels.indexOf(label)]);
+}
+
+/** The zero shot pipeline, as far as the app uses it. */
+type RankLabels = (
+  text: string,
+  labels: string[],
+  options: { hypothesis_template: string },
+) => Promise<unknown>;
+
+/**
+ * The pipeline puts each label into the template as it is, so a label is made readable first, like
+ * the text. It also takes a dollar sign as a command to String.replace, unless there are two.
+ */
+const toLabel = (label: string) => readable(label).replaceAll("$", "$$$$");
+
+/** The share of each of a group's labels for one text, in the order of the labels. */
+export async function shareGroup(
+  rankLabels: RankLabels,
+  text: string,
+  { labels, template }: LabelGroup,
+): Promise<number[]> {
+  const asked = labels.map(toLabel);
+  const ranked = await rankLabels(readable(text), asked, { hypothesis_template: template });
+  return inAskedOrder(asked, ranked as RankedLabels);
 }
 
 export interface LabelShare {

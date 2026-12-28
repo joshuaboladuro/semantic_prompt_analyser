@@ -1,6 +1,5 @@
 import { env, pipeline } from "@huggingface/transformers";
-import { readable } from "../src/analysis/readable";
-import { inAskedOrder, type LabelGroup, type RankedLabels } from "../src/analysis/labels";
+import { shareGroup, type LabelGroup } from "../src/analysis/labels";
 
 /** The app's own label model, read from the files the browser downloads. */
 export async function openLabeller() {
@@ -9,13 +8,6 @@ export async function openLabeller() {
   const label = await pipeline("zero-shot-classification", "labels", { dtype: "fp32" });
   return (texts: string[], groups: LabelGroup[]) =>
     Promise.all(
-      texts.map((text) =>
-        Promise.all(
-          groups.map(async ({ labels, template }) => {
-            const ranked = await label(readable(text), labels, { hypothesis_template: template });
-            return inAskedOrder(labels, ranked as RankedLabels);
-          }),
-        ),
-      ),
+      texts.map((text) => Promise.all(groups.map((group) => shareGroup(label, text, group)))),
     );
 }
