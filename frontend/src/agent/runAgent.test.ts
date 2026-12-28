@@ -235,12 +235,9 @@ test("clears long dashes from a rewrite, before it is measured and in the answer
   });
 });
 
-test("keeps the long dash in a loaded message that the answer quotes", async () => {
+test.each(["search", "totals"])("keeps the long dash in a message quoted from %s", async (name) => {
   const { send } = scripted(
-    turn(
-      [{ type: "tool_use", id: "call_1", name: "search", input: { query: "late" } }],
-      "tool_use",
-    ),
+    turn([{ type: "tool_use", id: "call_1", name, input: { query: "late" } }], "tool_use"),
     turn([{ type: "text", text: 'One is angry — "late — again".' }], "end_turn"),
   );
   const run = { ...hooks(send), runTool: async () => '1. "It came late — again." 91.0% negative' };
@@ -248,5 +245,17 @@ test("keeps the long dash in a loaded message that the answer quotes", async () 
   expect(await runAgent("Who is unhappy?", run)).toEqual({
     status: "answered",
     text: 'One is angry, "late — again".',
+  });
+});
+
+test("keeps the long dash in a message quoted again in a follow up", async () => {
+  const { send } = scripted(
+    turn([{ type: "text", text: 'It was "late — again" — sorry.' }], "end_turn"),
+  );
+  const previous = { prompt: "Who is unhappy?", answer: 'One is angry, "late — again".' };
+
+  expect(await runAgent("Which one was that?", { ...hooks(send), previous })).toEqual({
+    status: "answered",
+    text: 'It was "late — again", sorry.',
   });
 });
