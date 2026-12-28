@@ -77,14 +77,6 @@ export const MODELS: Model[] = [
     outputPrice: 1,
   },
   {
-    id: "tencent/hy4.1-flash",
-    name: "Hy4.1 Flash",
-    maker: "Tencent",
-    openWeights: true,
-    inputPrice: 0.056,
-    outputPrice: 0.2248,
-  },
-  {
     id: "thinkingmachines/inkling-2-mini",
     name: "Inkling 2 Mini",
     maker: "Thinking Machines",

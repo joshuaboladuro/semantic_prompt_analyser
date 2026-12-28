@@ -41,7 +41,7 @@ Postgres with pgvector in the browser, and FastAPI.
 
 **Try language models on your own text**
 
-- The Model lab puts one question to up to three models at once, using passages from documents you add. The list has nine models with open weights and three closed ones, last updated on 28 December 2026. You see the time, the cost and how much of each answer your documents back up.
+- The Model lab puts one question to up to three models at once, using passages from documents you add. The list has eight models with open weights and three closed ones, last updated on 28 December 2026. You see the time, the cost and how much of each answer your documents back up.
 - Your documents sit in Postgres with pgvector, which runs inside the browser. Only the few passages a question needs are sent to a model.
 - The Chat tab can score, rewrite, compare and search for you, count how a whole file reads, and shows each step.
 - The Study tab has 64 questions on sarcasm, idioms and what is left unsaid, answered by twenty models, and 48 harder ones for small models. You can try them yourself.
