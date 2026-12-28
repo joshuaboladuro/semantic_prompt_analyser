@@ -22,6 +22,14 @@ test("fills in the output of the step that finished and leaves the others", () =
   expect(steps).toEqual([{ ...RUNNING, output: "done" }, other]);
 });
 
+test("keeps the output of an earlier step when a model uses its id again", () => {
+  const earlier = { ...RUNNING, output: "first" };
+
+  const steps = withEvent([earlier, RUNNING], { type: "tool-finished", id: "a", output: "second" });
+
+  expect(steps).toEqual([earlier, { ...RUNNING, output: "second" }]);
+});
+
 test("ignores events that are not about a step", () => {
   const steps = [RUNNING];
 

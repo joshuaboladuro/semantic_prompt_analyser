@@ -169,3 +169,16 @@ test("opens on an example pair, and only the first time", () => {
   rerender(<ComparePanel {...props} status={ready} labelStatus={ready} open />);
   expect(first.value).toBe("");
 });
+
+test("marks the scores as out of date from an edit until the new ones arrive", async () => {
+  renderPanel({ classify: classifyByPoliteness });
+  await typeBothVersions();
+  const outOfDate = () => document.querySelectorAll("[aria-busy=true]").length;
+  expect(outOfDate()).toBe(0);
+
+  fireEvent.click(screen.getByRole("button", { name: "Swap the two versions" }));
+  expect(outOfDate()).toBe(3);
+
+  await act(() => vi.advanceTimersByTimeAsync(DEBOUNCE_MS));
+  expect(outOfDate()).toBe(0);
+});

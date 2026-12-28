@@ -2,8 +2,12 @@
 const QUOTED_OR_CODE = /("[^"\n]*"|\u201c[^\u201d\n]*\u201d|`[^`]*`)/;
 /** A long dash that opens a line or a table cell, as a list marker or an empty value. */
 const OPENING_DASH = /(^|\|)([ \t]*)[\u2014\u2015]+/gm;
-/** A long dash that joins two parts of a sentence. */
-const JOINING_DASH = /([^\s|])(?:([ \t]*)[\u2014\u2015]+([ \t]*)|[ \t]+\u2013[ \t]+)(?=([^|]?))/g;
+/**
+ * A long dash that joins two parts of a sentence. A percent sign, am or pm is taken along with the
+ * number before it, and a currency sign with the one after, to tell a range such as £10 to £20.
+ */
+const JOINING_DASH =
+  /(\d ?(?:%|[ap]m)|[^\s|])(?:([ \t]*)[\u2014\u2015]+([ \t]*)|[ \t]+\u2013[ \t]+)(?=([£$€]?\d|[^|]?))/g;
 
 /** What a quote holds, without the full stop or dots a model may have ended it with. */
 const wordsInside = (quote: string) => quote.slice(1, -1).replace(/[\s.,\u2026]+$/, "");
@@ -29,7 +33,7 @@ export function withoutLongDashes(text: string, visitorTexts: string[]): string 
     .replace(
       JOINING_DASH,
       (match, before: string, left: string | undefined, right: string, after: string) => {
-        const isRange = !left && !right && /\d/.test(before) && /\d/.test(after);
+        const isRange = !left && !right && /^\d/.test(before) && /\d$/.test(after);
         if (isRange) return match;
         const ends = !after || /\s/.test(after);
         const mark = /[.,;:!?(]/.test(before) || !after ? "" : ",";

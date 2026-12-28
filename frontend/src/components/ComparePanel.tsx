@@ -22,6 +22,7 @@ import { ExamplesButton } from "./ExamplesButton";
 import { LABEL_STYLE } from "./labelStyle";
 import { LanguageNote } from "./LanguageNote";
 import { Meter } from "./Meter";
+import { OutOfDate } from "./OutOfDate";
 import { ResultCard } from "./ResultCard";
 import { Section } from "./Section";
 import { useFirstOpen } from "./useFirstOpen";
@@ -64,6 +65,8 @@ export function ComparePanel({
   const [second, setSecond] = useState("");
   const firstResult = useLiveSentiment(first, classify).result?.overall;
   const secondResult = useLiveSentiment(second, classify).result?.overall;
+  const firstChanged = firstResult !== undefined && firstResult.text !== first.trim();
+  const secondChanged = secondResult !== undefined && secondResult.text !== second.trim();
   const closeness = useSimilarity(first, second, embed);
   const claim = useSameClaim(firstResult?.text, secondResult?.text, shareLabels);
 
@@ -89,7 +92,7 @@ export function ComparePanel({
             example={EXAMPLE_PAIR.first}
             onChange={setFirst}
           />
-          {firstResult && <Version result={firstResult} />}
+          {firstResult && <Version result={firstResult} changed={firstChanged} />}
         </Card>
         <Card className="space-y-6">
           <CompareInput
@@ -98,7 +101,7 @@ export function ComparePanel({
             example={EXAMPLE_PAIR.second}
             onChange={setSecond}
           />
-          {secondResult && <Version result={secondResult} />}
+          {secondResult && <Version result={secondResult} changed={secondChanged} />}
         </Card>
       </div>
       <div className="flex justify-center gap-2">
@@ -116,9 +119,9 @@ export function ComparePanel({
         </button>
       </div>
 
-      <Card aria-label="Difference" className="space-y-7">
+      <Card aria-label="Difference">
         {firstResult && secondResult ? (
-          <>
+          <OutOfDate when={firstChanged || secondChanged} className="space-y-7">
             <p className="text-xl font-medium leading-snug text-ink">
               {describeChange(firstResult.scores, secondResult.scores)}
             </p>
@@ -134,7 +137,7 @@ export function ComparePanel({
                 status={labelStatus}
               />
             </div>
-          </>
+          </OutOfDate>
         ) : (
           <p className="text-center text-sm text-muted">
             {waitingFor(status, Boolean(first.trim() && second.trim()))}
@@ -172,13 +175,13 @@ function CompareInput({ name, value, example, onChange }: InputProps) {
   );
 }
 
-function Version({ result }: { result: SentimentResult }) {
+function Version({ result, changed }: { result: SentimentResult; changed: boolean }) {
   return (
-    <>
+    <OutOfDate when={changed} className="space-y-6">
       <ResultCard result={result} />
       <LanguageNote foreign={Number(looksForeign(result.text))} total={1} />
       <EmojiNote texts={[result.text]} />
-    </>
+    </OutOfDate>
   );
 }
 
