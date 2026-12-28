@@ -123,6 +123,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"spa: no models found in {args.models}", file=sys.stderr)
         return 1
 
+    if args.file and args.file.is_dir():
+        print(f"spa: {args.file} is a folder, not a file of messages", file=sys.stderr)
+        return 1
+
     try:
         output = args.output or (args.file and args.file.with_suffix(".scored.csv"))
         check_paths(args.file, output, args.report)

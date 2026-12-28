@@ -202,3 +202,10 @@ def test_says_when_a_message_is_too_long_to_read_to_the_end(
 ) -> None:
     assert main(["--text", "Still waiting. " * 200]) == 0
     assert "This is very long" in capsys.readouterr().out
+
+
+def test_a_folder_is_refused_in_plain_words(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(tmp_path)]) == 1
+    assert "is a folder" in capsys.readouterr().err
