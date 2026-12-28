@@ -112,3 +112,12 @@ test("keeps the names of the months apart", async ({ page }) => {
     expect(before.x + before.width).toBeLessThan(box!.x);
   });
 });
+
+test("tells browsers not to guess file types or let other sites frame the page", async ({
+  request,
+}) => {
+  const headers = (await request.get("/")).headers();
+
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["content-security-policy"]).toBe("frame-ancestors 'self'");
+});
