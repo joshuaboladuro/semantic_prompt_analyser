@@ -14,7 +14,12 @@ no API call and no server to wait for, and scoring never sends your text anywher
 
 Then open the Model lab, add your own reviews, notes or documents, and race open
 and closed language models on the same question to see which one reads your text
-best, how fast, and for how much.
+best, how fast, and for how much. The answers come from your own text through
+retrieval (RAG) with Postgres and pgvector, and the chat is an agent that chooses
+between 11 tools to score, search, compare and rewrite.
+
+The proof is all here: the [training code](training), the
+[results](#the-model) and [every evaluation](docs/evaluations.md).
 
 **Try it: https://sentiment.joshuaboladuro.com**
 
@@ -326,8 +331,8 @@ Then check two things:
 
 The chat needs a model that can call tools. The lab works with any of them.
 
-The live app is hosted on Vercel and uses its AI Gateway, which is what the code
-falls back to when no address is set.
+The live app calls its models through an AI gateway, which is what the code falls
+back to when no address is set.
 
 ### The AI routes
 
