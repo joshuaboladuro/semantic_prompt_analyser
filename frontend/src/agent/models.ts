@@ -15,18 +15,11 @@ export interface TokenUse {
 }
 
 /**
- * Small models, with a few cheap closed ones beside them so there is something to measure against.
+ * Small and mid sized models, with a few cheap closed ones beside them so there is something to
+ * measure against. Last checked on 28 December 2026.
  * The id is what the provider calls the model, so change it here when you use another provider.
  */
 export const MODELS: Model[] = [
-  {
-    id: "mistral/ministral-3b",
-    name: "Ministral 3B",
-    maker: "Mistral",
-    openWeights: true,
-    inputPrice: 0.1,
-    outputPrice: 0.1,
-  },
   {
     id: "mistral/mistral-5-nano",
     name: "Mistral 5 Nano",
@@ -36,12 +29,12 @@ export const MODELS: Model[] = [
     outputPrice: 0.3,
   },
   {
-    id: "meta/llama-3.1-8b",
-    name: "Llama 3.1 8B",
+    id: "meta/muse-glimmer-1.5",
+    name: "Muse Glimmer 1.5",
     maker: "Meta",
     openWeights: true,
-    inputPrice: 0.22,
-    outputPrice: 0.22,
+    inputPrice: 0.3,
+    outputPrice: 1.2,
   },
   {
     id: "openai/gpt-oss-20b",
@@ -84,6 +77,22 @@ export const MODELS: Model[] = [
     outputPrice: 1,
   },
   {
+    id: "tencent/hy4.1-flash",
+    name: "Hy4.1 Flash",
+    maker: "Tencent",
+    openWeights: true,
+    inputPrice: 0.056,
+    outputPrice: 0.2248,
+  },
+  {
+    id: "thinkingmachines/inkling-2-mini",
+    name: "Inkling 2 Mini",
+    maker: "Thinking Machines",
+    openWeights: true,
+    inputPrice: 0.075,
+    outputPrice: 0.3,
+  },
+  {
     id: "anthropic/claude-haiku-5.5",
     name: "Claude Haiku 5.5",
     maker: "Anthropic",
@@ -110,6 +119,16 @@ export const MODELS: Model[] = [
 ];
 
 export const DEFAULT_MODEL = "openai/gpt-oss-20b";
+
+/** Names for models no longer offered, which can still be in the results a visitor has saved. */
+const PAST_NAMES: Record<string, string> = {
+  "mistral/ministral-3b": "Ministral 3B",
+  "meta/llama-3.1-8b": "Llama 3.1 8B",
+};
+
+export function modelName(id: string): string {
+  return findModel(id)?.name ?? PAST_NAMES[id] ?? id;
+}
 
 export function findModel(id: unknown): Model | undefined {
   return MODELS.find((model) => model.id === id);

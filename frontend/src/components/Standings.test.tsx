@@ -33,3 +33,9 @@ test("can be scrolled from the keyboard on a narrow screen", () => {
 
   expect(screen.getByRole("group", { name: "Table of results" }).tabIndex).toBe(0);
 });
+
+test("still names a model that is no longer offered", () => {
+  render(<Standings standings={[{ ...STANDING, model: "mistral/ministral-3b" }]} />);
+
+  expect(cells()[0]).toBe("Ministral 3B");
+});

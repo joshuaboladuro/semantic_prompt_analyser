@@ -4,7 +4,7 @@ import type { Lane } from "@/library/race";
 import type { Race } from "@/library/useRace";
 import { RaceView } from "./RaceView";
 
-const SMALL = "mistral/ministral-3b";
+const SMALL = "mistral/mistral-5-nano";
 const LARGE = "openai/gpt-oss-20b";
 
 const PASSAGES = ["Three weeks and no word.", "It came a day early."].map((text) => ({
@@ -40,7 +40,7 @@ function raceOf(small: Lane, large: Lane, winner: string | null = null): Race {
 test("shows the time, the cost and how much of each answer is backed", () => {
   render(<RaceView race={raceOf(answered("Late [1]."), { state: "running" })} onKeep={vi.fn()} />);
 
-  const lane = screen.getByRole("region", { name: "Ministral 3B" });
+  const lane = screen.getByRole("region", { name: "Mistral 5 Nano" });
   expect(lane.textContent).toContain("1.2s");
   expect(lane.textContent).toContain("$0.05");
   expect(lane.textContent).toContain("2 of 2");
@@ -57,7 +57,7 @@ test("shows no count for an answer that makes no claims", () => {
   };
   render(<RaceView race={raceOf(lane, { state: "running" })} onKeep={vi.fn()} />);
 
-  expect(screen.getByRole("region", { name: "Ministral 3B" }).textContent).toContain("No claims");
+  expect(screen.getByRole("region", { name: "Mistral 5 Nano" }).textContent).toContain("No claims");
 });
 
 test("names the sentences that no passage backs", () => {
@@ -74,7 +74,7 @@ test("lists which models cited each passage", () => {
 
   const evidence = screen.getByRole("region", { name: "What the models were given" });
   const [first, second] = within(evidence).getAllByRole("listitem");
-  expect(first.textContent).toContain("cited by Ministral 3B, gpt-oss 20B");
+  expect(first.textContent).toContain("cited by Mistral 5 Nano, gpt-oss 20B");
   expect(second.textContent).toContain("cited by gpt-oss 20B");
 });
 

@@ -1,7 +1,7 @@
+import { modelName } from "@/agent/models";
 import type { Standing } from "@/library/store";
 import { Card } from "./Card";
 import { formatDollars, formatSeconds } from "./raceFormat";
-import { modelName } from "./RaceView";
 
 const CELL = "py-2 pr-3 text-right tabular-nums last:pr-0";
 

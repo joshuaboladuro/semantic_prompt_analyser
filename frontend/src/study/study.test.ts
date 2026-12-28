@@ -29,8 +29,11 @@ test("has a full run for every model on the list", () => {
   }
 });
 
-test("lists the same prices as the lab", () => {
-  for (const model of MODELS) expect(modelList).toContainEqual(model);
+test("describes a model the lab also offers in the same way", () => {
+  const shared = modelList.filter(({ id }) => MODELS.some((model) => model.id === id));
+
+  expect(shared.length).toBeGreaterThan(0);
+  for (const model of shared) expect(MODELS).toContainEqual(model);
 });
 
 test("counts each wrong answer once across the table and the questions", () => {

@@ -15,7 +15,7 @@ import { Section } from "./Section";
 import { Standings } from "./Standings";
 
 const MODELS_PER_RACE = 3;
-const FIRST_PICK = ["mistral/ministral-3b", "meta/llama-3.1-8b", "openai/gpt-oss-20b"];
+const FIRST_PICK = ["mistral/mistral-5-nano", "meta/muse-glimmer-1.5", "openai/gpt-oss-20b"];
 
 const MODEL_GROUPS = [
   { heading: "Open weights", models: MODELS.filter((model) => model.openWeights) },

@@ -23,7 +23,7 @@ vi.mock("./blobUsageStore", () => ({
 
 const CHAT = { messages: [{ role: "user", content: [{ type: "text", text: "Score it" }] }] };
 const QUESTION = {
-  model: "mistral/ministral-3b",
+  model: "mistral/mistral-5-nano",
   question: "What goes wrong?",
   passages: ["The parcel was late."],
   memories: [],
@@ -167,7 +167,7 @@ test("names a model that is busy so another can be picked", async () => {
   const { status, message } = await (await answerRoute.POST(post(QUESTION))).json();
 
   expect(status).toBe("invalid");
-  expect(message).toContain("Ministral 3B");
+  expect(message).toContain("Mistral 5 Nano");
 });
 
 test("rests when no secret is set", async () => {
