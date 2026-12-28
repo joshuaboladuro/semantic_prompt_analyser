@@ -127,7 +127,7 @@ test("keeps an edit made in Search while Chat is reading the messages", async ({
   const search = await openTab(page, "Search");
   await expect(search).toContainText("12 messages ready");
   const box = search.getByLabel("Messages to search");
-  await box.fill(Array.from({ length: 200 }, (_, i) => `Message ${i} about a lamp`).join("\n"));
+  await box.fill(Array.from({ length: 400 }, (_, i) => `Message ${i} about a lamp`).join("\n"));
 
   const chat = await openTab(page, "Chat");
   await chat.getByRole("button", { name: "Summarise the themes" }).click();
@@ -135,7 +135,9 @@ test("keeps an edit made in Search while Chat is reading the messages", async ({
   await box.fill("My own message");
   await openTab(page, "Chat");
 
-  await expect(chat).toContainText("The messages could not be read");
+  // The reading has to end before the box can show whether it was written over.
+  await expect(chat).toContainText("Summarise the main themes");
+  await expect(chat).not.toContainText("Reading the messages");
   await openTab(page, "Search");
   await expect(box).toHaveValue("My own message");
 });

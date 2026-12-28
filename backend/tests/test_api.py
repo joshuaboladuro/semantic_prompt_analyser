@@ -7,6 +7,8 @@ from types import ModuleType
 
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
+from httpx import Response
 from pydantic import ValidationError
 
 import sentiment
@@ -96,3 +98,25 @@ def test_batch_size_limits(api: ModuleType, count: int) -> None:
 def test_batch_rejects_an_over_long_text(api: ModuleType) -> None:
     with pytest.raises(ValidationError):
         api.BatchRequest(texts=["ok", "x" * 2001])
+
+
+def _post(api: ModuleType, path: str, body: str) -> Response:
+    json_type = {"content-type": "application/json"}
+    return TestClient(api.app).post(path, content=body, headers=json_type)
+
+
+def test_a_message_cut_off_inside_an_emoji_is_still_scored(api: ModuleType) -> None:
+    body = r'{"texts": ["Loved it", "Loved it \ud83d"]}'
+    response = _post(api, "/analyse/batch", body)
+    assert response.status_code == 200
+    assert [result["text"] for result in response.json()["results"]] == [
+        "Loved it",
+        "Loved it \ufffd",
+    ]
+
+
+@pytest.mark.parametrize("body", ['{"text": NaN}', r'{"text": ["\ud83d"]}'])
+def test_input_that_cannot_be_sent_back_is_refused(api: ModuleType, body: str) -> None:
+    response = _post(api, "/analyse", body)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "text"]
