@@ -51,6 +51,7 @@ export async function POST(request: Request): Promise<Response> {
       status: "ok",
       answer: withoutLongDashes(
         content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n\n"),
+        [prompt],
       ),
       milliseconds: Math.round(performance.now() - started),
       dollars: costInDollars(model, tokens),
