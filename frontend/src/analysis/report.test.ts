@@ -123,6 +123,18 @@ test("shows Markdown and tags in a message as they were typed", () => {
   );
 });
 
+test("keeps underscores, tildes and character codes in a message as they were typed", () => {
+  const report = batchReport({
+    results: [result("_so_ ~~good~~ &lt;3 A&B é_é order_id https://a.b/_c_d~", 0.02, 0.95)],
+    themes: null,
+    timeline: null,
+  });
+
+  expect(report).toContain(
+    '1. "\\_so\\_ \\~\\~good\\~\\~ \\&lt;3 A&B é_é order_id https://a.b/_c_d~" (negative 95.0%)',
+  );
+});
+
 test("keeps a message with a line break or a pipe on one line", () => {
   const report = batchReport({
     results: [result("Late | again\nand again", 0.02, 0.95)],

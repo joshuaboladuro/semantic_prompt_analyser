@@ -15,6 +15,10 @@ EMOTIONS_LISTED = 5
 MESSAGES_QUOTED = 5
 _WHITESPACE = re.compile(r"\s+")
 _MARKDOWN = re.compile(r"[\\|<\[*`]")
+# Links and an underscore inside a word are matched first, because those are already safe.
+_SAFE_OR_STYLING = re.compile(
+    r"((?:https?://|www\.)\S+|[^\W_]_(?=[^\W_]))|([_~]|&(?=#?[A-Za-z0-9]+;))"
+)
 
 
 def _capitalise(word: str) -> str:
@@ -31,7 +35,8 @@ def _on_one_line(text: str) -> str:
     Left as they are, stars, tags and links in a message would be drawn as Markdown,
     which hides words and can load a picture.
     """
-    return _MARKDOWN.sub(r"\\\g<0>", _WHITESPACE.sub(" ", text))
+    escaped = _MARKDOWN.sub(r"\\\g<0>", _WHITESPACE.sub(" ", text))
+    return _SAFE_OR_STYLING.sub(lambda part: part[1] or f"\\{part[2]}", escaped)
 
 
 def _quote(text: str) -> str:
