@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import codecs
 import csv
+import io
 import re
+import string
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
@@ -30,6 +32,7 @@ _WRITING_WORDS = {"created", "posted", "published", "submitted"}
 _LONGEST_HEADER_WORDS = 3
 # Ids, dates and ratings hold one word a row, so a column of messages has to beat this on average.
 _MIN_WORDS_A_ROW = 2
+_SPACES = string.whitespace + "\u00a0\u2028\u2029\u3000\ufeff"
 _LINE_BREAKS = re.compile(r"\s*\n\s*")
 # Databases fill in a missing date with one far off, such as 1900-01-01, 1970-01-01 or 9999-12-31.
 _FIRST_YEAR = 1971
@@ -64,18 +67,28 @@ def parse_day(cell: str) -> str | None:
     return day.isoformat() if _FIRST_YEAR <= day.year <= _LAST_YEAR else None
 
 
-def _encoding(path: Path) -> str:
-    """Tell UTF-8 from UTF-16 and from the Windows encoding Excel saves a plain CSV in."""
+def _read_text(path: Path) -> str:
+    """Tell UTF-8 from UTF-16 and from the Windows encoding Excel saves a plain CSV in.
+
+    A damaged character is replaced rather than losing the whole file, and every
+    line ending is read as a new line, both as in the web app.
+    """
     contents = path.read_bytes()
     if contents.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
-        return "utf-16"
-    if b"\0" in contents:
+        text = contents.decode("utf-16", errors="replace")
+    elif b"\0" in contents:
         raise ValueError(f"{path} is not plain text, save a spreadsheet as a CSV first")
-    try:
-        contents.decode("utf-8")
-    except UnicodeDecodeError:
-        return "cp1252"
-    return "utf-8-sig"
+    else:
+        try:
+            text = contents.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = contents.decode("cp1252", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _strip(text: str) -> str:
+    """Trim the spaces round a cell, and the invisible mark left where two files were joined."""
+    return text.strip(_SPACES)
 
 
 def read_file(path: Path, column: str | None = None, by: str | None = None) -> Loaded:
@@ -93,11 +106,11 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
             if value:
                 raise ValueError(f"{option} only applies to .csv files")
         # splitlines would also end a message at a form feed, which the web app does not.
-        lines = path.read_text(encoding=_encoding(path)).split("\n")
-        return Loaded([line.strip() for line in lines if line.strip()])
+        lines = _read_text(path).split("\n")
+        return Loaded([_strip(line) for line in lines if _strip(line)])
 
     rows = _read_rows(path)
-    header = [name.strip() for name in rows[0]] if rows else []
+    header = [_strip(name) for name in rows[0]] if rows else []
     named = _named_column(header, column) if column else _message_column(header, rows)
     if named is None:
         if by:
@@ -107,7 +120,7 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
         wordiest = _wordiest_column(header, rows)
         return Loaded(_clean(_cell(row, wordiest) for row in rows))
 
-    kept = [row for row in rows[1:] if named < len(row) and row[named].strip()]
+    kept = [row for row in rows[1:] if named < len(row) and _strip(row[named])]
     dated = _date_column(header)
     days = None
     if dated is not None:
@@ -121,8 +134,7 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
 
 def _read_rows(path: Path) -> list[list[str]]:
     try:
-        with path.open(newline="", encoding=_encoding(path)) as handle:
-            return [row for row in csv.reader(handle) if row]
+        return [row for row in csv.reader(io.StringIO(_read_text(path))) if row]
     except csv.Error as error:
         # A quote that is never closed takes in the rest of the file, past the longest cell allowed.
         raise ValueError(
@@ -131,11 +143,11 @@ def _read_rows(path: Path) -> list[list[str]]:
 
 
 def _cell(row: list[str], index: int) -> str:
-    return row[index].strip() if index < len(row) else ""
+    return _strip(row[index]) if index < len(row) else ""
 
 
 def _clean(cells: Iterable[str]) -> list[str]:
-    return [_LINE_BREAKS.sub(" ", cell.strip()) for cell in cells if cell.strip()]
+    return [_LINE_BREAKS.sub(" ", _strip(cell)) for cell in cells if _strip(cell)]
 
 
 def _message_column(header: list[str], rows: list[list[str]]) -> int | None:

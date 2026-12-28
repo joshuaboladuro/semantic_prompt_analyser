@@ -202,3 +202,22 @@ def test_written_csv_quotes_commas(tmp_path: Path) -> None:
         "text,label",
         '"Good, really",positive',
     ]
+
+
+@pytest.mark.parametrize(
+    ("contents", "messages"),
+    [
+        (b"review\nIt\x92s br\x81ken\nGood\n", ["It’s br\ufffdken", "Good"]),
+        ("review\nBroken\nGood\n".encode("utf-16") + b"a", ["Broken", "Good", "\ufffd"]),
+        (b'review\n"Broken\rand late"\nGood\n', ["Broken and late", "Good"]),
+        ("\ufeff\ufeffreview\n\ufeffBroken\nGood\n".encode(), ["Broken", "Good"]),
+    ],
+    ids=["a byte Windows never writes", "cut short", "an old Mac line break in a cell", "joined"],
+)
+def test_reads_a_slightly_damaged_file_as_the_web_app_does(
+    tmp_path: Path, contents: bytes, messages: list[str]
+) -> None:
+    path = tmp_path / "reviews.csv"
+    path.write_bytes(contents)
+
+    assert read_file(path).messages == messages
