@@ -245,3 +245,8 @@ def test_prints_what_it_can_where_the_output_cannot_hold_emoji(
     output.seek(0)
     assert "I love it ?" in output.read()
     assert "🎉" in report.read_text(encoding="utf-8")
+
+
+def test_scores_text_typed_with_a_damaged_character(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--text", "The caf\udce9 was awful"]) == 0
+    assert "negative" in capsys.readouterr().out

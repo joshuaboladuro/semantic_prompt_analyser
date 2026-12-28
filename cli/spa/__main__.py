@@ -143,7 +143,8 @@ def main(argv: list[str] | None = None) -> int:
         output = args.output or (args.file and args.file.with_suffix(".scored.csv"))
         check_paths(args.file, output, args.report)
         loaded = (
-            Loaded([args.text])
+            # A terminal can pass on half a character, which the models cannot read.
+            Loaded([args.text.encode("utf-8", "replace").decode()])
             if args.text is not None
             else read_file(args.file, args.column, args.by)
         )
