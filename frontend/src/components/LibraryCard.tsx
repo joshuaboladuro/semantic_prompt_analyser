@@ -45,7 +45,9 @@ export function LibraryCard({ library }: { library: Library }) {
 
   const addInput = async () => {
     const taken = sources.map((source) => source.name);
-    if (await store(nameFor(input, taken), input)) setInput("");
+    if (!(await store(nameFor(input, taken), input))) return;
+    // The next text can be typed while this one is being read, and that has to stay.
+    setInput((current) => (current === input ? "" : current));
   };
 
   const addFile = (file: File) =>
