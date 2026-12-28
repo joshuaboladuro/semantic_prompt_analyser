@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       spend_limit:
-        description: Start no new model after this many dollars
-        default: "7"
+        description: Stop after about this many dollars
+        default: "30"
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency: public-study
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     defaults:
       run:
         working-directory: frontend

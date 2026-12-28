@@ -77,7 +77,7 @@ export async function runModel(model, questions, settings = {}) {
       replies[index] = await ask(model, questions[index], settings);
     }
   }
-  await Promise.all(Array.from({ length: AT_ONCE }, work));
+  await Promise.all(Array.from({ length: settings.atOnce ?? AT_ONCE }, work));
   return {
     model,
     letters: replies.map((reply) => reply.letter).join(""),

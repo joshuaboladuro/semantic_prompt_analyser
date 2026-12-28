@@ -10,7 +10,7 @@ import type { Question } from "../src/study/study";
 import { download } from "./labelled";
 
 const SEED = 2026;
-const PER_SKILL = 250;
+const PER_SKILL = 1000;
 
 const GITHUB = "https://raw.githubusercontent.com";
 const TWEETS = `${GITHUB}/cardiffnlp/tweeteval/4fbd22cd78421f05b1ecdb4fc5725bc7a7bd8f66/datasets`;
@@ -35,10 +35,10 @@ const toRows = (file: string) =>
 
 const others = (names: string[], right: string) => names.filter((name) => name !== right);
 
-function tweets(task: string, question: string, names: string[]): Source {
+function tweets(task: string, question: string, names: string[], part = "test"): Source {
   return async (random) => {
     const [texts, labels] = await Promise.all(
-      ["test_text.txt", "test_labels.txt"].map(async (file) =>
+      [`${part}_text.txt`, `${part}_labels.txt`].map(async (file) =>
         toLines(await download(`${TWEETS}/${task}/${file}`)),
       ),
     );
@@ -134,6 +134,13 @@ const requests: Source = async (random) => {
   });
 };
 
+const EMOJIS = Array.from("❤😍😂💕🔥😊😎✨💙😘📷🇺🇸☀💜😉💯😁🎄📸😜");
+
+const irony = (part?: string) =>
+  tweets("irony", "Is the writer of this tweet being ironic?", ["No", "Yes"], part);
+const offence = (part?: string) =>
+  tweets("offensive", "Would most people find this tweet offensive?", ["No", "Yes"], part);
+
 /** What each skill is measured with. Every set was labelled or written by people. */
 const SOURCES: Record<string, Source> = {
   Sentiment: tweets("sentiment", "How does the writer of this tweet feel overall?", [
@@ -147,12 +154,20 @@ const SOURCES: Record<string, Source> = {
     "Optimism",
     "Sadness",
   ]),
-  Irony: tweets("irony", "Is the writer of this tweet being ironic?", ["No", "Yes"]),
+  Irony: irony(),
   "Who is meant": pronouns,
   "Indirect replies": replies,
   Opposites: opposites,
   Metaphors: metaphors,
   Requests: requests,
+  Emoji: tweets("emoji", "Which emoji did the writer put in this tweet?", EMOJIS),
+  "Offensive or not": offence(),
+};
+
+/** More tweets from the same people, for the sets with too few to draw from. */
+const SPARE: Record<string, Source> = {
+  Irony: irony("val"),
+  "Offensive or not": offence("val"),
 };
 
 /** Draws the same questions every time, as many for each skill. */
@@ -161,8 +176,10 @@ export async function drawQuestions(): Promise<Question[]> {
   for (const [index, [skill, load]] of Object.entries(SOURCES).entries()) {
     const random = seededRandom(SEED + index);
     const seen = new Set<string>();
-    const all = (await load(random)).filter(({ text }) => !seen.has(text) && seen.add(text));
-    const drawn = drawEvenly(all, ({ label }) => label, PER_SKILL, random);
+    const unseen = ({ text }: Labelled) => !seen.has(text) && seen.add(text);
+    const all = (await load(random)).filter(unseen);
+    const spare = await SPARE[skill]?.(seededRandom(SEED - 1 - index));
+    const drawn = drawEvenly(all, ({ label }) => label, PER_SKILL, random, spare?.filter(unseen));
     questions.push(
       ...drawn.map(({ text, question, options }) =>
         toQuestion(skill, { text, question, options }, random),
