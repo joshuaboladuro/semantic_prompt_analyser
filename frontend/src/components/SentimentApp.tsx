@@ -1,7 +1,7 @@
 "use client";
 
 import { MotionConfig } from "framer-motion";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
 import { besideFirst, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { messagesFromLines } from "@/analysis/loadFile";
@@ -34,6 +34,8 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
   } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
   const [searchInput, setSearchInput] = useState("");
+  /** What the Search box holds now, for reading that finishes after the box was edited. */
+  const latestSearchInput = useRef("");
   const [searchBeside, setSearchBeside] = useState(NOTHING_BESIDE);
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
   const [agentPrompt, setAgentPrompt] = useState("");
@@ -46,6 +48,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
   const showMessageTab = useCallback(() => setMode("single"), []);
 
   const replaceSearchInput = (text: string, beside: Beside) => {
+    latestSearchInput.current = text;
     setSearchInput(text);
     setSearchBeside(beside);
   };
@@ -57,6 +60,9 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
       waiting.length > 0 ? [waiting, searchBeside] : [EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE];
     const messages = lines.slice(0, MAX_MESSAGES);
     const built = await buildIndex(messages, embed);
+    if (latestSearchInput.current !== searchInput) {
+      throw new Error("The messages were changed while they were being read.");
+    }
     setSearchIndex({ ...built, beside: besideFirst(messages.length, beside) });
     replaceSearchInput(lines.join("\n"), beside);
   };

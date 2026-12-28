@@ -243,3 +243,23 @@ test("holds the messages still while they are being read", async () => {
   await act(async () => finish());
   expect(box.readOnly).toBe(false);
 });
+
+test("does not pass off old messages as a file that finished loading while they were read", async () => {
+  let finish = () => {};
+  const embed = (texts: string[]) =>
+    new Promise<number[][]>((resolve) => {
+      finish = () => resolve(texts.map(() => [1, 0]));
+    });
+  const onIndex = vi.fn();
+  render(<SearchPanel embed={embed} onIndex={onIndex} />);
+  typeMessages("Parcel is late\nLove the phone");
+  const upload = document.querySelector("input[type=file]")!;
+
+  fireEvent.change(upload, { target: { files: [new File(["Mine"], "mine.txt")] } });
+  fireEvent.click(screen.getByRole("button", { name: "Read 2 messages" }));
+  await screen.findByText(/from mine.txt/);
+  await act(async () => finish());
+
+  expect(onIndex.mock.lastCall).toEqual([null]);
+  expect(screen.getByRole("button", { name: "Read 1 message" })).toBeTruthy();
+});

@@ -121,3 +121,20 @@ test("tells browsers not to guess file types or let other sites frame the page",
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["content-security-policy"]).toBe("frame-ancestors 'self'");
 });
+
+test("keeps an edit made in Search while Chat is reading the messages", async ({ page }) => {
+  await page.goto("/");
+  const search = await openTab(page, "Search");
+  await expect(search).toContainText("12 messages ready");
+  const box = search.getByLabel("Messages to search");
+  await box.fill(Array.from({ length: 200 }, (_, i) => `Message ${i} about a lamp`).join("\n"));
+
+  const chat = await openTab(page, "Chat");
+  await chat.getByRole("button", { name: "Summarise the themes" }).click();
+  await openTab(page, "Search");
+  await box.fill("My own message");
+  await openTab(page, "Chat");
+
+  await expect(chat).toContainText("The messages could not be read");
+  await expect(box).toHaveValue("My own message");
+});
