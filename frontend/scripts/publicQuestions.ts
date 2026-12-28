@@ -160,7 +160,11 @@ const SOURCES: Record<string, Source> = {
   Opposites: opposites,
   Metaphors: metaphors,
   Requests: requests,
-  Emoji: tweets("emoji", "Which emoji did the writer put in this tweet?", EMOJIS),
+  Emoji: tweets(
+    "emoji",
+    "The emoji was taken out of this tweet. Which one did the writer use?",
+    EMOJIS,
+  ),
   "Offensive or not": offence(),
 };
 

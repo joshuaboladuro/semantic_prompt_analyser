@@ -32,6 +32,15 @@ export function readLetter(reply, options) {
   return answer.match(/(?:^|[^A-Za-z'])([ABC])(?![A-Za-z'])/)?.[1] ?? NO_ANSWER;
 }
 
+const oddReplies = new Map();
+
+/** Prints the first few replies without a letter, to show whether the question is at fault. */
+function noteOddReply(model, reason, reply) {
+  const seen = oddReplies.get(model) ?? 0;
+  oddReplies.set(model, seen + 1);
+  if (seen < 4) console.log(`${model} gave no letter (${reason}): ${reply.slice(0, 80)}`);
+}
+
 async function askOnce(model, item, instructions) {
   if (!BASE_URL) throw new Error("Set MODEL_API_URL first.");
   const started = performance.now();
@@ -55,8 +64,11 @@ async function askOnce(model, item, instructions) {
     throw error;
   }
   const { choices, usage } = await response.json();
+  const reply = choices[0].message.content ?? "";
+  const letter = readLetter(reply, item.options);
+  if (letter === NO_ANSWER) noteOddReply(model, choices[0].finish_reason, reply);
   return {
-    letter: readLetter(choices[0].message.content ?? "", item.options),
+    letter,
     milliseconds: Math.round(performance.now() - started),
     inputTokens: usage.prompt_tokens,
     outputTokens: usage.completion_tokens,

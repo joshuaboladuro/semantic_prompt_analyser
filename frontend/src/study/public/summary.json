@@ -136,6 +136,36 @@
     },
     {
       "model": {
+        "id": "google/gemini-4-hydrogen",
+        "name": "Gemini 4 Hydrogen",
+        "maker": "Google",
+        "openWeights": false,
+        "inputPrice": 1.5,
+        "outputPrice": 7.5
+      },
+      "right": 0.8398,
+      "range": [
+        0.8324805964859666,
+        0.8468584286341432
+      ],
+      "bySkill": [
+        0.712,
+        0.842,
+        0.843,
+        0.941,
+        0.97,
+        0.978,
+        0.974,
+        0.99,
+        0.528,
+        0.62
+      ],
+      "medianMilliseconds": 2962,
+      "dollars": 0.0011614224,
+      "refused": 0
+    },
+    {
+      "model": {
         "id": "openai/gpt-6-luna",
         "name": "GPT-6 Luna",
         "maker": "OpenAI",
@@ -383,10 +413,10 @@
         "inputPrice": 0.15,
         "outputPrice": 0.6
       },
-      "right": 0.7995,
+      "right": 0.7991,
       "range": [
-        0.7915383117764896,
-        0.8072316647493282
+        0.7911326107777965,
+        0.8068376729580036
       ],
       "bySkill": [
         0.718,
@@ -397,11 +427,11 @@
         0.925,
         0.906,
         0.974,
-        0.289,
+        0.285,
         0.746
       ],
       "medianMilliseconds": 345,
-      "dollars": 0.000021314609999999998,
+      "dollars": 0.000025062719999999998,
       "refused": 0
     },
     {
@@ -443,10 +473,10 @@
         "inputPrice": 0.72,
         "outputPrice": 0.72
       },
-      "right": 0.786,
+      "right": 0.7852,
       "range": [
-        0.7778524801689568,
-        0.7939278646937608
+        0.7770418830021097,
+        0.7931390762805721
       ],
       "bySkill": [
         0.699,
@@ -457,41 +487,11 @@
         0.905,
         0.901,
         0.962,
-        0.317,
+        0.309,
         0.75
       ],
       "medianMilliseconds": 234,
-      "dollars": 0.000090196776,
-      "refused": 0
-    },
-    {
-      "model": {
-        "id": "anthropic/claude-haiku-5.5",
-        "name": "Claude Haiku 5.5",
-        "maker": "Anthropic",
-        "openWeights": false,
-        "inputPrice": 0.1,
-        "outputPrice": 0.5
-      },
-      "right": 0.758,
-      "range": [
-        0.7495073838848654,
-        0.7662944656766071
-      ],
-      "bySkill": [
-        0.671,
-        0.823,
-        0.675,
-        0.862,
-        0.912,
-        0.703,
-        0.899,
-        0.958,
-        0.347,
-        0.73
-      ],
-      "medianMilliseconds": 453,
-      "dollars": 0.00002240433,
+      "dollars": 0.00009237708,
       "refused": 0
     },
     {
@@ -503,10 +503,10 @@
         "inputPrice": 0.06,
         "outputPrice": 0.16
       },
-      "right": 0.756,
+      "right": 0.757,
       "range": [
-        0.7474846777764086,
-        0.7643187078349749
+        0.7484959998011584,
+        0.7653066177852695
       ],
       "bySkill": [
         0.716,
@@ -517,11 +517,41 @@
         0.832,
         0.908,
         0.969,
-        0.147,
+        0.157,
         0.683
       ],
       "medianMilliseconds": 2357.5,
-      "dollars": 0.00009986981800000001,
+      "dollars": 0.00011118411999999999,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "anthropic/claude-haiku-5.5",
+        "name": "Claude Haiku 5.5",
+        "maker": "Anthropic",
+        "openWeights": false,
+        "inputPrice": 0.1,
+        "outputPrice": 0.5
+      },
+      "right": 0.7569,
+      "range": [
+        0.7483948648103188,
+        0.7652078295786048
+      ],
+      "bySkill": [
+        0.671,
+        0.823,
+        0.675,
+        0.862,
+        0.912,
+        0.703,
+        0.899,
+        0.958,
+        0.336,
+        0.73
+      ],
+      "medianMilliseconds": 453,
+      "dollars": 0.00002779535,
       "refused": 0
     },
     {
