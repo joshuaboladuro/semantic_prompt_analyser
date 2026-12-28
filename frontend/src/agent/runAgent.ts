@@ -19,7 +19,7 @@ export type Outcome =
 export const ANSWER_CHECK_ID = "answer-check";
 
 /** The tools whose results give the visitor's messages, documents or notes word for word. */
-const TOOLS_THAT_QUOTE = ["search", "themes", "library", "recall"];
+const TOOLS_THAT_QUOTE = ["search", "totals", "themes", "library", "recall"];
 
 /** An earlier request and its answer, sent along so a follow up question makes sense. */
 export interface Exchange {
@@ -73,7 +73,8 @@ export async function runAgent(
     );
   }
 
-  const visitorTexts = previous ? [prompt, previous.prompt] : [prompt];
+  // The dashes still in an earlier answer are in quotes from the visitor's messages.
+  const visitorTexts = previous ? [prompt, previous.prompt, previous.answer] : [prompt];
   /** Clears the long dashes out of a rewrite, and leaves the visitor's own wording alone. */
   const withPlainRewrite = (name: string, input: Record<string, unknown>) =>
     name === "compare" &&
