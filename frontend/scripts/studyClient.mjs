@@ -3,6 +3,8 @@ const BASE_URL = process.env.MODEL_API_URL?.replace(/\/+$/, "");
 const TOKEN = process.env.MODEL_API_KEY ?? "none";
 const LETTERS = ["A", "B", "C"];
 const NO_ANSWER = "-";
+/** Marks a question the provider would not pass on, such as a tweet its filter turned away. */
+const REFUSED = { letter: "!", milliseconds: 0, inputTokens: 0, outputTokens: 0 };
 const AT_ONCE = 6;
 const ATTEMPTS = 6;
 
@@ -20,7 +22,7 @@ function readLetter(reply) {
   return answer.match(/(?:^|[^A-Za-z'])([ABC])(?![A-Za-z'])/)?.[1] ?? NO_ANSWER;
 }
 
-async function askOnce(model, item) {
+async function askOnce(model, item, instructions) {
   if (!BASE_URL) throw new Error("Set MODEL_API_URL first.");
   const started = performance.now();
   const response = await fetch(`${BASE_URL}/chat/completions`, {
@@ -31,14 +33,14 @@ async function askOnce(model, item) {
       max_tokens: 1400,
       ...(process.env.REASONING_EFFORT && { reasoning: { effort: process.env.REASONING_EFFORT } }),
       messages: [
-        { role: "system", content: INSTRUCTIONS },
+        { role: "system", content: instructions },
         { role: "user", content: toPrompt(item) },
       ],
     }),
   });
   if (!response.ok) {
     const error = new Error(`HTTP ${response.status}: ${(await response.text()).slice(0, 160)}`);
-    error.retry = response.status === 429 || response.status >= 500;
+    error.status = response.status;
     throw error;
   }
   const { choices, usage } = await response.json();
@@ -50,25 +52,29 @@ async function askOnce(model, item) {
   };
 }
 
-async function ask(model, item) {
+/** A dropped connection has no status and is worth another try, like a busy server. */
+const canRetry = ({ status }) => status === undefined || status === 429 || status >= 500;
+
+async function ask(model, item, { instructions = INSTRUCTIONS, allowRefusals = false }) {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await askOnce(model, item);
+      return await askOnce(model, item, instructions);
     } catch (error) {
-      if (!error.retry || attempt === ATTEMPTS) throw error;
+      if (allowRefusals && (error.status === 400 || error.status === 422)) return REFUSED;
+      if (!canRetry(error) || attempt === ATTEMPTS) throw error;
       await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
     }
   }
 }
 
 /** Puts every question to one model and keeps its letters in the order of the questions. */
-export async function runModel(model, questions) {
+export async function runModel(model, questions, settings = {}) {
   const replies = new Array(questions.length);
   let next = 0;
   async function work() {
     while (next < questions.length) {
       const index = next++;
-      replies[index] = await ask(model, questions[index]);
+      replies[index] = await ask(model, questions[index], settings);
     }
   }
   await Promise.all(Array.from({ length: AT_ONCE }, work));
