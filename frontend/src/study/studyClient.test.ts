@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readLetter } from "./studyClient.mjs";
+import { readLetter } from "../../scripts/studyClient.mjs";
 
 const EMOJIS = ["\u2764", "\u{1F525}", "\u2600"];
 
