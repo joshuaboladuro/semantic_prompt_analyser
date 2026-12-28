@@ -1,3 +1,4 @@
+import { askRoute } from "@/agent/api";
 import type { Model } from "@/agent/models";
 import { clip } from "@/analysis/clip";
 import { plainCitations } from "./citations";
@@ -59,19 +60,6 @@ function toRequest(model: Model, question: string, { passages, memories }: Evide
   };
 }
 
-async function send(question: Question): Promise<AnswerResponse> {
-  try {
-    const response = await fetch("/api/answer", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(question),
-    });
-    return await response.json();
-  } catch {
-    return { status: "resting", reason: "unavailable" };
-  }
-}
-
 /** Asks one model, checks its answer against the passages and saves the result to the table. */
 export async function runLane(
   model: Model,
@@ -79,7 +67,10 @@ export async function runLane(
   evidence: Evidence,
   store: Store,
 ): Promise<{ lane: Lane; callsLeft: number | null }> {
-  const response = await send(toRequest(model, question, evidence));
+  const response = await askRoute<AnswerResponse>(
+    "/api/answer",
+    toRequest(model, question, evidence),
+  );
   if (response.status !== "ok") {
     return { lane: { state: "stopped", reason: response }, callsLeft: null };
   }
