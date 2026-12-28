@@ -6,6 +6,9 @@
 A project about language semantics: what words mean, what they leave unsaid, and
 how much of that small and large models pick up.
 
+Built between April 2025 and December 2026, and now complete. You are welcome to
+fork it and make it your own.
+
 Type a message and see how positive, neutral and negative it reads, with exact
 percentages for all three, which words drove the score and how each sentence
 scored. I fine tuned a small open model on 45,615 labelled tweets, quantised it to
@@ -446,10 +449,10 @@ The rest are in [`docs/design-decisions.md`](docs/design-decisions.md).
 
 ## Contributing
 
-Fixes and ideas are welcome. Fork the repo, pick one of the
+The project is complete, so the best way to take it further is to fork it. The
 [good first issues](https://github.com/joshuaboladuro/sentiment_prompt_analyser/labels/good%20first%20issue)
-or bring your own idea, and open a pull request.
-[`CONTRIBUTING.md`](CONTRIBUTING.md) covers set up and the checks to run.
+are ideas to start from, and [`CONTRIBUTING.md`](CONTRIBUTING.md) covers set up
+and the checks to run.
 
 ## Licence
 

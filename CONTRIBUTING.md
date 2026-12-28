@@ -1,7 +1,7 @@
 # Contributing
 
-Thanks for taking a look. This is a personal project, but fixes, ideas and
-forks are all welcome.
+Thanks for taking a look. This is a personal project and it is now complete, so
+the best way to take it further is to fork it and make it your own.
 
 ## Getting set up
 
@@ -52,13 +52,12 @@ A few things that keep the project easy to read:
 ## Something to pick up
 
 The [open issues](https://github.com/joshuaboladuro/sentiment_prompt_analyser/issues)
-say what is needed and where to look in the code. The ones marked
+are ideas for a fork, and say where to look in the code. The ones marked
 [good first issue](https://github.com/joshuaboladuro/sentiment_prompt_analyser/labels/good%20first%20issue)
-are small, and some need no code at all. Leave a comment on the one you would
-like, so two people do not do the same work.
+are small, and some need no code at all.
 
-When it is ready, push a branch to your fork and open a pull request here.
-Your own ideas are welcome too. For anything big, open an issue first.
+If you fix a bug that is in this copy too, you can still push a branch to your
+fork and open a pull request here.
 
 ## Reporting a problem
 
