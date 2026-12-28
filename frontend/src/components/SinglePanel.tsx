@@ -18,6 +18,7 @@ import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
 import { EXAMPLES, MIXED_EXAMPLE } from "./examples";
 import { HistoryList } from "./HistoryList";
+import { OutOfDate } from "./OutOfDate";
 import { ResultPanel } from "./ResultPanel";
 import { ScoreAnnouncement } from "./ScoreAnnouncement";
 import { TextDetail } from "./TextDetail";
@@ -84,9 +85,7 @@ export function SinglePanel({
     result && upToDate && result.overall.text !== MIXED_EXAMPLE ? result.overall : null,
   );
 
-  // A long message takes seconds to score, and the old scores must not pass for its own.
   const catchingUp = result !== null && !upToDate && !error && status.phase === "ready";
-  const fade = `transition-opacity ${catchingUp ? "opacity-40 delay-500" : ""}`;
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
@@ -141,7 +140,7 @@ export function SinglePanel({
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
       <Card className="lg:col-start-2 lg:row-span-3 lg:row-start-1" aria-label="Result">
         <ScoreAnnouncement result={result?.overall ?? null} />
-        <div aria-busy={catchingUp} className={fade}>
+        <OutOfDate when={catchingUp}>
           <ResultPanel
             result={result}
             emotions={emotions}
@@ -158,15 +157,15 @@ export function SinglePanel({
             status={status}
             onTryExample={() => setText(MIXED_EXAMPLE)}
           />
-        </div>
+        </OutOfDate>
       </Card>
 
       {/* On a laptop the words and sentences sit under the text they point into, which also keeps the two columns near the same length. */}
       {result && !error && (
         <Card className="lg:col-start-1" aria-label="In the text">
-          <div className={fade}>
+          <OutOfDate when={catchingUp}>
             <TextDetail words={words} sentences={result.sentences} />
-          </div>
+          </OutOfDate>
         </Card>
       )}
 
