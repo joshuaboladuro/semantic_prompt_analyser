@@ -567,7 +567,7 @@ part of it was marked.
 | 5,509 sentences, 362 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
 | ----------------------------------------- | ---------------- | -------------- | -------------------- |
 | Closeness in meaning, at 0.5              | 32.3%            | 19.7%          | 10.4%                |
-| Shared words, at half, and no new numbers | 56.9%            | 12.8%          | 23.8%                |
+| Shared words, at half, and no new numbers | 56.9%            | 12.9%          | 23.7%                |
 
 The lab used to flag a sentence when its embedding was not close to any passage.
 This test showed that was only a little better than guessing: an invented detail

@@ -30,6 +30,9 @@ function withoutEnding(word: string): string {
   return stem.length >= MIN_WORD_LENGTH ? stem : word;
 }
 
+/** The commas in 12,000, which a passage may write without them. */
+const THOUSANDS_COMMA = /(?<=\d),(?=\d{3}(?!\d))/g;
+
 const isNumber = (word: string) => /^\d+$/.test(word);
 
 /** The words that carry the meaning. Numbers stay however short, since they are easy to get wrong. */
@@ -38,6 +41,7 @@ function tellingWords(text: string): Set<string> {
     text
       .toLowerCase()
       .replaceAll("’", "'")
+      .replace(THOUSANDS_COMMA, "")
       .match(/[\p{L}\p{N}']+/gu) ?? [];
   return new Set(
     words

@@ -172,6 +172,20 @@ test("search says when nothing loaded is close to the query", async () => {
   );
 });
 
+test("search words a single close message properly", async () => {
+  const searchIndex = {
+    messages: ["Love the phone", "Parcel is late"],
+    embeddings: [
+      [0, 1],
+      [1, 0],
+    ],
+  };
+
+  const result = await runTool("search", { query: "slow delivery" }, analysers({ searchIndex }));
+
+  expect(result).toMatch(/^1 of the 2 loaded messages is at 0.30 similarity or closer\. /);
+});
+
 test("search explains how to load messages when there are none", async () => {
   expect(await runTool("search", { query: "refunds" }, analysers())).toMatch(
     /^No messages are loaded/,
