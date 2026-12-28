@@ -6,12 +6,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { costInDollars, type Model } from "../src/agent/models";
 import { PUBLIC_MODELS } from "../src/study/public/models";
-import { answerKey, type PublicRun } from "../src/study/public/score";
+import { answerKey, summarise, type PublicRun } from "../src/study/public/score";
 import { median } from "../src/study/study";
 import { drawQuestions } from "./publicQuestions";
 import { runModel } from "./studyClient.mjs";
 
 const RESULTS_FILE = "src/study/public/results.json";
+const SUMMARY_FILE = "src/study/public/summary.json";
 const AT_ONCE = 4;
 /** More than this many turned away means something is set up wrong. */
 const REFUSED_LIMIT = 0.05;
@@ -21,6 +22,9 @@ const INSTRUCTIONS =
   "You will read a short text and a question about it with a few options. Reply with the letter of the best option and nothing else.";
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+const save = (file: string, results: object) =>
+  writeFile(file, `${JSON.stringify(results, null, 2)}\n`);
 
 async function readResults(answers: string): Promise<PublicRun[]> {
   try {
@@ -59,7 +63,7 @@ async function main() {
       outputTokens: tokens.output,
     });
     const ranOn = new Date().toISOString().slice(0, 10);
-    await writeFile(RESULTS_FILE, `${JSON.stringify({ ranOn, skills, answers, runs }, null, 2)}\n`);
+    await save(RESULTS_FILE, { ranOn, skills, answers, runs });
     const right = Array.from(letters).filter((letter, index) => letter === answers[index]).length;
     console.log(
       `${model.name}: ${right} of ${questions.length}, ${refused} refused, $${spent.toFixed(2)} so far`,
@@ -76,6 +80,11 @@ async function main() {
     }
   }
   await Promise.all(Array.from({ length: AT_ONCE }, work));
+
+  await save(
+    SUMMARY_FILE,
+    summarise(JSON.parse(await readFile(RESULTS_FILE, "utf8")), PUBLIC_MODELS),
+  );
 }
 
 main();

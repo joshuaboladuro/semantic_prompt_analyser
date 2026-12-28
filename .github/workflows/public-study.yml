@@ -38,4 +38,6 @@ jobs:
         if: always()
         with:
           name: public-study
-          path: frontend/src/study/public/results.json
+          path: |
+            frontend/src/study/public/results.json
+            frontend/src/study/public/summary.json
