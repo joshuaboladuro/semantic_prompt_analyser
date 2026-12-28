@@ -141,3 +141,19 @@ test("keeps an edit made in Search while Chat is reading the messages", async ({
   await openTab(page, "Search");
   await expect(box).toHaveValue("My own message");
 });
+
+test("shows the video on a page of its own", async ({ page, request }) => {
+  await page.goto("/demo");
+  await expect(page).toHaveTitle("Semantic Prompt Analyser: the full tour");
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(width).toBeLessThanOrEqual(0);
+
+  // Phones ask for a video in parts, and Safari will not play one that comes back whole.
+  const source = await page.locator("video source").getAttribute("src");
+  const part = await request.get(source!, { headers: { range: "bytes=0-99" } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()["content-type"]).toBe("video/mp4");
+
+  await page.getByRole("link", { name: "Try it yourself" }).click();
+  await expect(page.getByRole("tab", { name: "Message" })).toBeVisible();
+});

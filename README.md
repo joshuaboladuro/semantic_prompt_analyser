@@ -22,6 +22,10 @@ Postgres with pgvector in the browser, and FastAPI.
 
 [![Typing a message and watching it being scored, then the face following the pointer, each share being picked out on the ring and the words lifting as they are pointed at](docs/screenshots/demo.gif)](https://sentiment.joshuaboladuro.com)
 
+The full tour, every tab in two minutes:
+
+[![The app in dark mode scoring a message about a coat as 76.5% positive, with a play button over it](docs/screenshots/tour.jpg)](https://sentiment.joshuaboladuro.com/demo)
+
 ## What it does
 
 **Score a message**
