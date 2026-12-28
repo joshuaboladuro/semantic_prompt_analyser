@@ -11,11 +11,14 @@ Run locally:
 """
 from __future__ import annotations
 
+import re
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, BeforeValidator, Field
 
 from sentiment import DEFAULT_MODEL, SentimentAnalyser, SentimentResult
 
@@ -33,7 +36,16 @@ app.add_middleware(
 
 analyser = SentimentAnalyser()
 
-Text = Annotated[str, Field(min_length=1, max_length=MAX_TEXT_LENGTH)]
+# Half of an emoji, which is left when a program cuts a message off at a set length.
+_BROKEN_CHARACTER = re.compile("[\ud800-\udfff]")
+
+
+def _mend(text: object) -> object:
+    """Stand in for broken characters, which cannot be read by the model or sent back."""
+    return _BROKEN_CHARACTER.sub("\ufffd", text) if isinstance(text, str) else text
+
+
+Text = Annotated[str, BeforeValidator(_mend), Field(min_length=1, max_length=MAX_TEXT_LENGTH)]
 
 
 class AnalyseRequest(BaseModel):
@@ -68,6 +80,13 @@ def _to_response(result: SentimentResult) -> AnalyseResponse:
         score=result.score,
         scores=Scores(**result.scores),
     )
+
+
+@app.exception_handler(RequestValidationError)
+def refuse(_request: Request, error: RequestValidationError) -> JSONResponse:
+    """Say what is wrong without echoing the input, because not all of it can be sent back."""
+    detail = [{key: problem[key] for key in ("type", "loc", "msg")} for problem in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 @app.get("/")
