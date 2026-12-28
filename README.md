@@ -172,7 +172,7 @@ language.
 Every number the app shows about itself comes from a test in this repo. Open
 "How accurate is it?" at the foot of the page to see them all.
 
-![Eighteen tests as one figure each, in four groups, with the sentiment one open and a table of what the model said for each label people gave](docs/screenshots/evals.png)
+![Nineteen tests as one figure each, in four groups, with the sentiment one open and a table of what the model said for each label people gave](docs/screenshots/evals.png)
 
 | What is tested                     | How                                                                                         | Result                                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,6 +186,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Close in meaning                   | 1,379 public pairs of sentences that people scored for how alike they are                   | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                                           |
 | Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                        | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
 | Themes                             | 200 batches of public questions that people sorted into topics                              | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
+| Language understanding, at scale   | 2,000 public questions labelled by people, 750 of them about real tweets, put to 21 models  | 92.3% right for the best closed model and 90.5% for the best open one ([the language study](#the-language-study))                                                                         |
 | Language understanding             | 64 questions on eight skills, put to 20 open and closed models                              | [The language study](#the-language-study)                                                                                                                                                 |
 | Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
 | Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
@@ -198,7 +199,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                           | The rewrite scored beside the original, and whether the two make the same point             | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first seventeen can be repeated from [`training/`](training), `npm run study`
+The first eighteen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).
@@ -206,9 +207,51 @@ How each test was run, and how far to trust it, is in [`docs/evaluations.md`](do
 ## The language study
 
 The rest of the app reads tone from words. The Study tab asks how well language
-models do with the parts of meaning that are not in the words. It puts 64
-short multiple choice questions, eight for each of eight skills, to twenty
-models. They were asked on 26 December 2026.
+models do with the parts of meaning that are not in the words.
+
+### 2,000 questions that people labelled
+
+Twenty one models, 14 of them with open weights, each answered the same 2,000
+multiple choice questions on 28 December 2026. That is 42,000 answers. The
+questions come from six public sets that people wrote or labelled, 250 for each
+of eight skills, and three of the skills use 750 real tweets between them.
+
+![A table of twenty one models by share right, with the likely range of each and a shaded figure for each of the eight skills](docs/screenshots/public-study.png)
+
+| Model               | Weights | Right | Likely range   | Cost of 1,000 answers |
+| ------------------- | ------- | ----- | -------------- | --------------------- |
+| Claude Opus 5.6     | Closed  | 92.3% | 91.0% to 93.4% | $0.88                 |
+| GPT-6.2 Sol         | Closed  | 91.5% | 90.2% to 92.6% | $0.24                 |
+| Claude Sonnet 5.6   | Closed  | 91.0% | 89.7% to 92.2% | $0.49                 |
+| Gemini 4 Hydrogen   | Closed  | 90.8% | 89.5% to 92.0% | $0.99                 |
+| DeepSeek V4.1 Flash | Open    | 90.5% | 89.1% to 91.7% | $0.09                 |
+| Muse Glimmer 1.5    | Open    | 89.9% | 88.5% to 91.1% | $0.19                 |
+| Qwen4 35B           | Open    | 88.8% | 87.3% to 90.1% | $0.03                 |
+
+What stood out:
+
+- **An open model came close to the best.** DeepSeek V4.1 Flash finished 1.8 points behind Claude Opus 5.6, for about a tenth of the price. Its gap to Claude Sonnet 5.6 and Gemini 4 Hydrogen is small enough to be luck.
+- **The app's own small model held up on tweets.** On the 250 sentiment tweets it got 74.0% right, more than 19 of the 21 language models, from a 23 MB file that runs in the browser. It was trained on tweets labelled the same way, which helps it, and sentiment is all it does.
+- **Judging feeling is harder than following meaning.** The models averaged 68.7% on sentiment and 93.8% on what an indirect reply means. All 21 disagreed with the label on 30 of the sentiment tweets, which may say as much about the labels as the models.
+- **The smallest models trip on opposites.** Asked which sentence means the same as "It's not bad at all", or others like it, Llama 3.1 8B and Ministral 3B got about 6 in 10 right, against 98.8% for Claude Opus 5.6.
+
+How far to trust it: each model answered once. The sets are public, so a model may
+have met some of them in training, and people do not always agree on the labels.
+There is more in [the write up](docs/evaluations.md#how-do-models-do-on-questions-people-labelled).
+[Every answer](frontend/src/study/public/results.json) is in the repo, and the study
+runs from [GitHub Actions](.github/workflows/public-study.yml) or with:
+
+```bash
+cd frontend
+MODEL_API_URL=https://openrouter.ai/api/v1 MODEL_API_KEY=your-key npm run study:public
+```
+
+It cost about seven dollars. No new model is started once `SPEND_LIMIT` dollars are gone.
+
+### 64 questions written for this project
+
+These came first: eight for each of eight skills, put to twenty models on
+26 December 2026.
 
 ![A table of twenty models by score, with the misses shaded under each of the eight skills, and the time and cost of each model](docs/screenshots/study.png)
 

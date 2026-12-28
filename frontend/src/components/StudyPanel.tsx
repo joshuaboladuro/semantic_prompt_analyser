@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import publicStudy from "@/study/public/summary.json";
 import { QUESTIONS, QUESTIONS_PER_SKILL, RAN_ON, SCORES, SKILLS, type Score } from "@/study/study";
 import { Card } from "./Card";
 import { HarderQuestions } from "./HarderQuestions";
@@ -8,6 +9,7 @@ import { Pill } from "./Pill";
 import { PublicQuestions } from "./PublicQuestions";
 import { formatDollars, formatSeconds } from "./raceFormat";
 import { Section } from "./Section";
+import { percent } from "./ShareList";
 import { StudyQuiz } from "./StudyQuiz";
 import { StudyRepeats } from "./StudyRepeats";
 
@@ -17,14 +19,15 @@ const FILTERS = [
   { id: "closed", name: "Closed", keep: ({ model }: Score) => !model.openWeights },
 ];
 
-const perfect = SCORES.filter(({ right }) => right === QUESTIONS.length);
-const perfectOpen = perfect.filter(({ model }) => model.openWeights);
+const bestOpen = publicStudy.scores.find(({ model }) => model.openWeights)!;
 
 /** The skill the models lost the most marks on between them. */
-const hardest = SKILLS.map((skill, index) => ({
-  skill,
-  right: SCORES.reduce((total, { bySkill }) => total + bySkill[index], 0),
-})).sort((a, b) => a.right - b.right)[0];
+const hardest = publicStudy.skills
+  .map((skill, index) => ({
+    skill,
+    right: publicStudy.scores.reduce((total, { bySkill }) => total + bySkill[index], 0),
+  }))
+  .sort((a, b) => a.right - b.right)[0];
 
 const ranOn = new Date(`${RAN_ON}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
@@ -54,23 +57,32 @@ export function StudyPanel() {
           How well do language models understand language?
         </h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat name="Models" value={String(SCORES.length)} detail="open and closed" />
           <Stat
-            name="Questions"
-            value={String(QUESTIONS.length)}
-            detail={`${SKILLS.length} skills, from idioms to what is left unsaid`}
+            name="Models"
+            value={String(publicStudy.scores.length)}
+            detail="open weight and closed"
           />
           <Stat
-            name="Full marks"
-            value={String(perfect.length)}
-            detail={`with open weights: ${perfectOpen.map(({ model }) => model.name).join(", ")}`}
+            name="Questions"
+            value={publicStudy.asked.toLocaleString("en-GB")}
+            detail={`labelled by people, ${(publicStudy.asked / publicStudy.skills.length) * 3} of them about real tweets`}
+          />
+          <Stat
+            name="Best open weight model"
+            value={percent(bestOpen.right)}
+            detail={`right, by ${bestOpen.model.name}`}
           />
           <Stat name="Hardest skill" value={hardest.skill} detail="the most marks lost" />
         </dl>
       </div>
 
+      <PublicQuestions />
+
       <Card aria-label="Results">
-        <Section title={`Marks out of ${QUESTIONS_PER_SKILL} for each skill`} info={INFO}>
+        <Section title={`${QUESTIONS.length} questions written for this project`} info={INFO}>
+          <p className="mb-4 text-sm text-soft">
+            Marks out of {QUESTIONS_PER_SKILL} for each skill, from idioms to what is left unsaid.
+          </p>
           <div role="group" aria-label="Which models to show" className="flex flex-wrap gap-2">
             {FILTERS.map(({ id, name }) => (
               <Pill key={id} pressed={filter === id} onClick={() => setFilter(id)}>

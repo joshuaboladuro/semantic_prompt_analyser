@@ -35,8 +35,9 @@ const INFO = (
     skills use {perSkill * 3} real tweets. Every model saw the same questions in the same order,
     once, and an answer without a letter counts as wrong. Guessing scores half on Irony and
     Metaphors, and a third on the rest. The small range is where a score would likely land with
-    other questions like these. People do not always agree on labels like these, so nobody would
-    score 100%, and a model may have met some of these public sets while it was trained.
+    other questions like these. Nemotron gave no letter on 130 questions, most likely because it ran
+    out of room while still thinking. People do not always agree on labels like these, so nobody
+    would score 100%, and a model may have met some of these public sets while it was trained.
   </>
 );
 
@@ -112,7 +113,7 @@ function ModelRow({ model, right, range, bySkill, medianMilliseconds, dollars }:
       <td className="px-2 py-2 tabular-nums">
         <span className="mb-1.5 block whitespace-nowrap font-semibold">
           {percent(right)}{" "}
-          <span className="text-xs font-normal text-muted">
+          <span className="text-xs font-normal max-sm:block text-muted">
             {percent(low)} to {percent(high)}
           </span>
         </span>
