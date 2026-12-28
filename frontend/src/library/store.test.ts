@@ -122,3 +122,13 @@ test("adds up how each model has done", async () => {
   expect(first.backedShare).toBeCloseTo(0.5);
   expect(second).toMatchObject({ model: "b", wins: 0, backedShare: null });
 });
+
+test("keeps text with a null character in it, which Postgres cannot hold", async () => {
+  await store.addPassages("Paste\0d", ["Late\0 again"], [direction(0)]);
+  await store.remember("Why\0?", "The courier\0.", direction(0));
+
+  const [hit] = await store.searchPassages("late\0", direction(0), 5);
+  expect(hit).toMatchObject({ source: "Pasted", text: "Late again" });
+  const [memory] = await store.memories();
+  expect(memory).toMatchObject({ question: "Why?", answer: "The courier." });
+});
