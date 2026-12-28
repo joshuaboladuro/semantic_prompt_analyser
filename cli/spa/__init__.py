@@ -1,1 +1,1 @@
-"""Command line version of the Sentiment Prompt Analyser."""
+"""Command line version of the Semantic Prompt Analyser."""

@@ -1,7 +1,7 @@
 [project]
 name = "sentiment-prompt-analyser-backend"
 version = "1.0.0"
-description = "FastAPI backend for the sentiment prompt analyser."
+description = "FastAPI backend for the Semantic Prompt Analyser."
 requires-python = ">=3.10"
 authors = [
     { name = "Joshua Boladuro", email = "joshb971@outlook.com" },

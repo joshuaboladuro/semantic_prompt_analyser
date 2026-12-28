@@ -6,7 +6,7 @@ import "./globals.css";
 
 const bodyFont = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body" });
 
-const TITLE = "Sentiment Prompt Analyser";
+const TITLE = "Semantic Prompt Analyser";
 const DESCRIPTION =
   "See how positive, neutral and negative any message reads, with exact percentages from a small model that runs in your browser.";
 
