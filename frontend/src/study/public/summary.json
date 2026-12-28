@@ -41,7 +41,7 @@
         0.72
       ],
       "medianMilliseconds": 1078,
-      "dollars": 0.001070286,
+      "dollars": 0.0009773631999999998,
       "refused": 0
     },
     {
@@ -71,7 +71,7 @@
         0.694
       ],
       "medianMilliseconds": 860,
-      "dollars": 0.0002373008,
+      "dollars": 0.0002352388,
       "refused": 0
     },
     {
@@ -101,7 +101,7 @@
         0.705
       ],
       "medianMilliseconds": 688,
-      "dollars": 0.00051668,
+      "dollars": 0.0005090126,
       "refused": 0
     },
     {
@@ -131,7 +131,7 @@
         0.758
       ],
       "medianMilliseconds": 713,
-      "dollars": 0.00013491595000000002,
+      "dollars": 0.00011917407499999999,
       "refused": 0
     },
     {
@@ -161,7 +161,7 @@
         0.62
       ],
       "medianMilliseconds": 2962,
-      "dollars": 0.0012053805,
+      "dollars": 0.0011614224,
       "refused": 0
     },
     {
@@ -191,7 +191,7 @@
         0.737
       ],
       "medianMilliseconds": 1005,
-      "dollars": 0.000030970390000000004,
+      "dollars": 0.000026830040000000005,
       "refused": 0
     },
     {
@@ -221,7 +221,7 @@
         0.634
       ],
       "medianMilliseconds": 616,
-      "dollars": 0.00020519342999999996,
+      "dollars": 0.00019911381,
       "refused": 0
     },
     {
@@ -251,7 +251,7 @@
         0.73
       ],
       "medianMilliseconds": 658,
-      "dollars": 0.00011020339999999999,
+      "dollars": 0.00011591162,
       "refused": 0
     },
     {
@@ -281,7 +281,7 @@
         0.724
       ],
       "medianMilliseconds": 782,
-      "dollars": 0.000058346895,
+      "dollars": 0.000052945926,
       "refused": 0
     },
     {
@@ -311,7 +311,7 @@
         0.741
       ],
       "medianMilliseconds": 703,
-      "dollars": 0.000032075609999999996,
+      "dollars": 0.00002956827,
       "refused": 0
     },
     {
@@ -341,7 +341,7 @@
         0.729
       ],
       "medianMilliseconds": 1149,
-      "dollars": 0.0000595659375,
+      "dollars": 0.0000557303625,
       "refused": 0
     },
     {
@@ -371,7 +371,7 @@
         0.746
       ],
       "medianMilliseconds": 345,
-      "dollars": 0.000024372675,
+      "dollars": 0.000021314609999999998,
       "refused": 0
     },
     {
@@ -401,7 +401,7 @@
         0.718
       ],
       "medianMilliseconds": 331,
-      "dollars": 0.00003595489,
+      "dollars": 0.00003530104,
       "refused": 0
     },
     {
@@ -431,7 +431,7 @@
         0.746
       ],
       "medianMilliseconds": 640,
-      "dollars": 0.0000356858175,
+      "dollars": 0.000031839243,
       "refused": 0
     },
     {
@@ -461,7 +461,7 @@
         0.75
       ],
       "medianMilliseconds": 234,
-      "dollars": 0.00009319888799999999,
+      "dollars": 0.000090196776,
       "refused": 0
     },
     {
@@ -491,7 +491,7 @@
         0.718
       ],
       "medianMilliseconds": 571,
-      "dollars": 0.000012417005,
+      "dollars": 0.000012039301000000001,
       "refused": 0
     },
     {
@@ -521,7 +521,7 @@
         0.683
       ],
       "medianMilliseconds": 2357.5,
-      "dollars": 0.00011872506,
+      "dollars": 0.00009986981800000001,
       "refused": 0
     },
     {
@@ -551,7 +551,7 @@
         0.73
       ],
       "medianMilliseconds": 453,
-      "dollars": 0.00002888846,
+      "dollars": 0.00002240433,
       "refused": 0
     },
     {
@@ -581,7 +581,7 @@
         0.739
       ],
       "medianMilliseconds": 254,
-      "dollars": 0.000022721556000000002,
+      "dollars": 0.000022451132,
       "refused": 0
     },
     {
@@ -611,7 +611,7 @@
         0.66
       ],
       "medianMilliseconds": 445,
-      "dollars": 0.000014012145,
+      "dollars": 0.000013815135,
       "refused": 0
     },
     {
@@ -641,7 +641,7 @@
         0.672
       ],
       "medianMilliseconds": 407,
-      "dollars": 0.000009338390000000001,
+      "dollars": 0.00000920667,
       "refused": 0
     }
   ]
