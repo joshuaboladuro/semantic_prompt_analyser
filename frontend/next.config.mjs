@@ -1,5 +1,10 @@
 const CACHE_FOR_A_DAY = [{ key: "Cache-Control", value: "public, max-age=86400" }];
 const CACHE_FOR_A_YEAR = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+const SAFE_DEFAULTS = [
+  // Stops a browser guessing that a file is a script, and another site framing the page.
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -16,6 +21,7 @@ const nextConfig = {
     },
   },
   headers: async () => [
+    { source: "/:path*", headers: SAFE_DEFAULTS },
     { source: "/models/:path*", headers: CACHE_FOR_A_YEAR },
     { source: "/ort/:path*", headers: CACHE_FOR_A_YEAR },
     { source: "/pglite/:path*", headers: CACHE_FOR_A_DAY },
