@@ -166,6 +166,32 @@ test("keeps an edit made in Search while Chat is reading the messages", async ({
   await expect(box).toHaveValue("My own message");
 });
 
+test("wraps a message the AI puts in a code block on a phone", async ({ page }) => {
+  const rewrite = "Thank you for waiting. Your parcel is on its way and should arrive on Tuesday.";
+  await page.route("**/api/agent", (route) =>
+    route.fulfill({
+      json:
+        route.request().method() === "GET"
+          ? { status: "ready" }
+          : {
+              status: "ok",
+              stopReason: "end_turn",
+              visitorCallsLeft: 29,
+              content: [{ type: "text", text: `Try this:\n\n\`\`\`\n${rewrite}\n\`\`\`` }],
+            },
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const chat = await openTab(page, "Chat");
+  await chat.getByLabel("What to ask the AI").fill("Write a kinder reply");
+  await chat.getByRole("button", { name: "Ask", exact: true }).click();
+
+  await expect(chat.getByRole("code")).toHaveText(rewrite);
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBeLessThanOrEqual(390);
+});
+
 test("shows the video on a page of its own", async ({ page, request }) => {
   await page.goto("/demo");
   await expect(page).toHaveTitle("Semantic Prompt Analyser: the full tour");

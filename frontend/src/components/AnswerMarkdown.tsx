@@ -20,6 +20,8 @@ const COMPONENTS: Components = {
       {children}
     </ol>
   ),
+  // Models often put a rewritten message in a code block, so it wraps as any other text would.
+  pre: ({ children }) => <pre className="whitespace-pre-wrap">{children}</pre>,
   table: ({ children }) => (
     <div tabIndex={0} role="group" aria-label="Table" className="overflow-x-auto">
       <table className="w-full text-left text-sm tabular-nums">{children}</table>
