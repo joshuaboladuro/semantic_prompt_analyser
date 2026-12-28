@@ -33,12 +33,20 @@ function splitOf(shares: Scores): string {
   return LABELS.map((label) => `${label} ${formatTenths(tenths[label])}`).join(", ");
 }
 
+const MARKDOWN = /[\\|<[*`]/g;
+/** Links and an underscore inside a word are matched whole, because those are already safe. */
+const SAFE_OR_STYLING =
+  /(?:https?:\/\/|www\.)\S+|[\p{L}\p{N}]_(?=[\p{L}\p{N}])|[_~]|&(?=#?[A-Za-z0-9]+;)/gu;
+
 /**
  * Line breaks and pipes would break a list item or a table cell. Left as they are, stars, tags
  * and links in a message would be drawn as Markdown, which hides words and can load a picture.
  */
 function onOneLine(text: string): string {
-  return text.replace(/\s+/g, " ").replace(/[\\|<[*`]/g, "\\$&");
+  return text
+    .replace(/\s+/g, " ")
+    .replace(MARKDOWN, "\\$&")
+    .replace(SAFE_OR_STYLING, (part) => (/^[_~&]$/.test(part) ? `\\${part}` : part));
 }
 
 function quote(text: string): string {

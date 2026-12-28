@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import type { Emotion } from "@/analysis/emotions";
+import { NO_EMOTION, type Emotion } from "@/analysis/emotions";
 import evaluation from "@/evals/emotions.json";
+import head from "../../public/models/emotions/head.json";
 import { EmotionView } from "./EmotionView";
 
 const READY = { phase: "ready" } as const;
@@ -60,4 +61,12 @@ test("says how often people agreed with the emotion on show", () => {
   expect(
     screen.getByText(new RegExp(`For gratitude it was ${(agreed * 100).toFixed(1)}%`)),
   ).toBeTruthy();
+});
+
+test("counts only the emotions, not the label for no emotion", () => {
+  render(<EmotionView emotions={GRATEFUL} status={READY} />);
+  fireEvent.click(screen.getByRole("button"));
+
+  const emotions = head.labels.filter((label) => label !== NO_EMOTION);
+  expect(screen.getByText(new RegExp(`Each of the ${emotions.length} emotions`))).toBeTruthy();
 });

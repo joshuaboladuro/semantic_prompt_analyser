@@ -1,13 +1,13 @@
 {
-  "ranOn": "2026-12-26",
+  "ranOn": "2026-12-28",
   "answers": 875,
   "models": 6,
   "sentences": 5509,
   "madeUp": 362,
   "byWords": {
     "caught": 0.5691,
-    "falseAlarms": 0.1284,
-    "rightWhenFlagged": 0.2376
+    "falseAlarms": 0.1288,
+    "rightWhenFlagged": 0.2371
   },
   "byMeaning": {
     "caught": 0.3232,

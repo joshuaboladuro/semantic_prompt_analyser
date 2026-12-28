@@ -1,0 +1,604 @@
+{
+  "ranOn": "2026-12-28",
+  "skills": [
+    "Sentiment",
+    "Emotion",
+    "Irony",
+    "Who is meant",
+    "Indirect replies",
+    "Opposites",
+    "Metaphors",
+    "Requests"
+  ],
+  "asked": 2000,
+  "scores": [
+    {
+      "model": {
+        "id": "anthropic/claude-opus-5.6",
+        "name": "Claude Opus 5.6",
+        "maker": "Anthropic",
+        "openWeights": false,
+        "inputPrice": 4,
+        "outputPrice": 20
+      },
+      "right": 0.923,
+      "range": [
+        0.9104882434766716,
+        0.9338898750332946
+      ],
+      "bySkill": [
+        0.748,
+        0.828,
+        0.912,
+        0.948,
+        0.98,
+        0.988,
+        0.992,
+        0.988
+      ],
+      "medianMilliseconds": 1060,
+      "dollars": 0.000880654,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "openai/gpt-6.2-sol",
+        "name": "GPT-6.2 Sol",
+        "maker": "OpenAI",
+        "openWeights": false,
+        "inputPrice": 2,
+        "outputPrice": 10
+      },
+      "right": 0.915,
+      "range": [
+        0.9019676970169574,
+        0.9264410953746169
+      ],
+      "bySkill": [
+        0.74,
+        0.836,
+        0.872,
+        0.944,
+        0.976,
+        0.98,
+        0.988,
+        0.984
+      ],
+      "medianMilliseconds": 917,
+      "dollars": 0.00023646,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "anthropic/claude-sonnet-5.6",
+        "name": "Claude Sonnet 5.6",
+        "maker": "Anthropic",
+        "openWeights": false,
+        "inputPrice": 2,
+        "outputPrice": 10
+      },
+      "right": 0.91,
+      "range": [
+        0.8966589128425922,
+        0.9217690507249873
+      ],
+      "bySkill": [
+        0.724,
+        0.804,
+        0.9,
+        0.948,
+        0.964,
+        0.98,
+        0.984,
+        0.976
+      ],
+      "medianMilliseconds": 667,
+      "dollars": 0.00048785699999999996,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "google/gemini-4-hydrogen",
+        "name": "Gemini 4 Hydrogen",
+        "maker": "Google",
+        "openWeights": false,
+        "inputPrice": 1.5,
+        "outputPrice": 7.5
+      },
+      "right": 0.9085,
+      "range": [
+        0.8950685775433915,
+        0.9203651373769893
+      ],
+      "bySkill": [
+        0.716,
+        0.832,
+        0.856,
+        0.944,
+        0.972,
+        0.988,
+        0.988,
+        0.972
+      ],
+      "medianMilliseconds": 2962,
+      "dollars": 0.0009911565,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1214",
+        "name": "DeepSeek V4.1 Flash",
+        "maker": "DeepSeek",
+        "openWeights": true,
+        "inputPrice": 0.25,
+        "outputPrice": 1
+      },
+      "right": 0.9045,
+      "range": [
+        0.8908326098943615,
+        0.9166164419668236
+      ],
+      "bySkill": [
+        0.708,
+        0.828,
+        0.844,
+        0.952,
+        0.968,
+        0.984,
+        0.98,
+        0.972
+      ],
+      "medianMilliseconds": 730,
+      "dollars": 0.0000915575,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "meta/muse-glimmer-1.5",
+        "name": "Muse Glimmer 1.5",
+        "maker": "Meta",
+        "openWeights": true,
+        "inputPrice": 0.3,
+        "outputPrice": 1.2
+      },
+      "right": 0.899,
+      "range": [
+        0.8850192659476623,
+        0.9114508742071284
+      ],
+      "bySkill": [
+        0.696,
+        0.84,
+        0.86,
+        0.936,
+        0.936,
+        0.988,
+        0.972,
+        0.964
+      ],
+      "medianMilliseconds": 807.5,
+      "dollars": 0.00018637139999999998,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "alibaba/qwen4-35b-a3b",
+        "name": "Qwen4 35B",
+        "maker": "Alibaba",
+        "openWeights": true,
+        "inputPrice": 0.06,
+        "outputPrice": 0.36
+      },
+      "right": 0.888,
+      "range": [
+        0.8734278486967985,
+        0.9010844680452036
+      ],
+      "bySkill": [
+        0.708,
+        0.828,
+        0.864,
+        0.904,
+        0.948,
+        0.952,
+        0.936,
+        0.964
+      ],
+      "medianMilliseconds": 514,
+      "dollars": 0.000026196989999999996,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "openai/gpt-6-luna",
+        "name": "GPT-6 Luna",
+        "maker": "OpenAI",
+        "openWeights": false,
+        "inputPrice": 0.1,
+        "outputPrice": 0.5
+      },
+      "right": 0.887,
+      "range": [
+        0.8723762504573735,
+        0.9001399005198295
+      ],
+      "bySkill": [
+        0.704,
+        0.836,
+        0.812,
+        0.908,
+        0.968,
+        0.96,
+        0.94,
+        0.968
+      ],
+      "medianMilliseconds": 866,
+      "dollars": 0.000020755499999999998,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "google/gemini-3.5-flash-lite",
+        "name": "Gemini 3.5 Flash Lite",
+        "maker": "Google",
+        "openWeights": false,
+        "inputPrice": 0.3,
+        "outputPrice": 2.5
+      },
+      "right": 0.88,
+      "range": [
+        0.8650244486811911,
+        0.8935185419424191
+      ],
+      "bySkill": [
+        0.716,
+        0.816,
+        0.852,
+        0.872,
+        0.94,
+        0.936,
+        0.944,
+        0.964
+      ],
+      "medianMilliseconds": 662,
+      "dollars": 0.00011885199999999999,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "mistral/mistral-5-flash",
+        "name": "Mistral 5 Flash",
+        "maker": "Mistral",
+        "openWeights": true,
+        "inputPrice": 0.21,
+        "outputPrice": 0.6
+      },
+      "right": 0.8765,
+      "range": [
+        0.8613544520904514,
+        0.8902019583563623
+      ],
+      "bySkill": [
+        0.672,
+        0.796,
+        0.776,
+        0.936,
+        0.936,
+        0.96,
+        0.972,
+        0.964
+      ],
+      "medianMilliseconds": 736,
+      "dollars": 0.0000455607,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "openai/gpt-oss-120b",
+        "name": "gpt-oss 120B",
+        "maker": "OpenAI",
+        "openWeights": true,
+        "inputPrice": 0.1,
+        "outputPrice": 0.5
+      },
+      "right": 0.872,
+      "range": [
+        0.8566413685749112,
+        0.8859322959303071
+      ],
+      "bySkill": [
+        0.672,
+        0.816,
+        0.788,
+        0.908,
+        0.944,
+        0.96,
+        0.912,
+        0.976
+      ],
+      "medianMilliseconds": 306,
+      "dollars": 0.000034291,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "thinkingmachines/inkling-2-mini",
+        "name": "Inkling 2 Mini",
+        "maker": "Thinking Machines",
+        "openWeights": true,
+        "inputPrice": 0.075,
+        "outputPrice": 0.3
+      },
+      "right": 0.87,
+      "range": [
+        0.8545485786217877,
+        0.8840327543538328
+      ],
+      "bySkill": [
+        0.672,
+        0.82,
+        0.744,
+        0.896,
+        0.96,
+        0.98,
+        0.924,
+        0.964
+      ],
+      "medianMilliseconds": 702,
+      "dollars": 0.00004841756249999999,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "google/gemma-4-26b-a4b-it",
+        "name": "Gemma 4 26B",
+        "maker": "Google",
+        "openWeights": true,
+        "inputPrice": 0.15,
+        "outputPrice": 0.6
+      },
+      "right": 0.8695,
+      "range": [
+        0.8540255609154551,
+        0.8835576891777659
+      ],
+      "bySkill": [
+        0.716,
+        0.8,
+        0.86,
+        0.824,
+        0.948,
+        0.948,
+        0.908,
+        0.952
+      ],
+      "medianMilliseconds": 341,
+      "dollars": 0.000017198474999999996,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "mistral/mistral-5-nano",
+        "name": "Mistral 5 Nano",
+        "maker": "Mistral",
+        "openWeights": true,
+        "inputPrice": 0.105,
+        "outputPrice": 0.3
+      },
+      "right": 0.8685,
+      "range": [
+        0.8529797387932421,
+        0.8826073455351799
+      ],
+      "bySkill": [
+        0.676,
+        0.82,
+        0.744,
+        0.916,
+        0.956,
+        0.956,
+        0.904,
+        0.976
+      ],
+      "medianMilliseconds": 617,
+      "dollars": 0.000025985699999999998,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "openai/gpt-oss-20b",
+        "name": "gpt-oss 20B",
+        "maker": "OpenAI",
+        "openWeights": true,
+        "inputPrice": 0.03,
+        "outputPrice": 0.14
+      },
+      "right": 0.8535,
+      "range": [
+        0.8373248362327892,
+        0.8683197616236483
+      ],
+      "bySkill": [
+        0.656,
+        0.832,
+        0.82,
+        0.856,
+        0.924,
+        0.9,
+        0.864,
+        0.976
+      ],
+      "medianMilliseconds": 503,
+      "dollars": 0.000011117615000000001,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "nvidia/nemotron-3.5-lightning",
+        "name": "Nemotron 3.5 Lightning 30B",
+        "maker": "NVIDIA",
+        "openWeights": true,
+        "inputPrice": 0.06,
+        "outputPrice": 0.16
+      },
+      "right": 0.843,
+      "range": [
+        0.8263998808237137,
+        0.8582849765023344
+      ],
+      "bySkill": [
+        0.696,
+        0.8,
+        0.784,
+        0.788,
+        0.96,
+        0.832,
+        0.932,
+        0.952
+      ],
+      "medianMilliseconds": 1651,
+      "dollars": 0.00008494958,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "meta/llama-3.3-70b",
+        "name": "Llama 3.3 70B",
+        "maker": "Meta",
+        "openWeights": true,
+        "inputPrice": 0.72,
+        "outputPrice": 0.72
+      },
+      "right": 0.841,
+      "range": [
+        0.8243218309076293,
+        0.8563706948888208
+      ],
+      "bySkill": [
+        0.676,
+        0.832,
+        0.68,
+        0.808,
+        0.956,
+        0.916,
+        0.916,
+        0.944
+      ],
+      "medianMilliseconds": 242,
+      "dollars": 0.00008825939999999998,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "anthropic/claude-haiku-5.5",
+        "name": "Claude Haiku 5.5",
+        "maker": "Anthropic",
+        "openWeights": false,
+        "inputPrice": 0.1,
+        "outputPrice": 0.5
+      },
+      "right": 0.8125,
+      "range": [
+        0.7948006140749128,
+        0.8290011874247667
+      ],
+      "bySkill": [
+        0.652,
+        0.8,
+        0.68,
+        0.812,
+        0.928,
+        0.764,
+        0.908,
+        0.956
+      ],
+      "medianMilliseconds": 451,
+      "dollars": 0.00001724235,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "meta/llama-3.1-8b",
+        "name": "Llama 3.1 8B",
+        "maker": "Meta",
+        "openWeights": true,
+        "inputPrice": 0.22,
+        "outputPrice": 0.22
+      },
+      "right": 0.752,
+      "range": [
+        0.7326021259165472,
+        0.7704316468127943
+      ],
+      "bySkill": [
+        0.612,
+        0.832,
+        0.644,
+        0.684,
+        0.868,
+        0.608,
+        0.82,
+        0.948
+      ],
+      "medianMilliseconds": 283,
+      "dollars": 0.00002253438,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "mistral/ministral-8b",
+        "name": "Ministral 8B",
+        "maker": "Mistral",
+        "openWeights": true,
+        "inputPrice": 0.15,
+        "outputPrice": 0.15
+      },
+      "right": 0.715,
+      "range": [
+        0.6948183854389274,
+        0.734357253992852
+      ],
+      "bySkill": [
+        0.644,
+        0.752,
+        0.58,
+        0.66,
+        0.852,
+        0.74,
+        0.572,
+        0.92
+      ],
+      "medianMilliseconds": 473,
+      "dollars": 0.00001382565,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "mistral/ministral-3b",
+        "name": "Ministral 3B",
+        "maker": "Mistral",
+        "openWeights": true,
+        "inputPrice": 0.1,
+        "outputPrice": 0.1
+      },
+      "right": 0.709,
+      "range": [
+        0.6887071548990193,
+        0.7284914899439662
+      ],
+      "bySkill": [
+        0.632,
+        0.768,
+        0.62,
+        0.608,
+        0.812,
+        0.624,
+        0.744,
+        0.864
+      ],
+      "medianMilliseconds": 424,
+      "dollars": 0.0000092105,
+      "refused": 0
+    }
+  ]
+}

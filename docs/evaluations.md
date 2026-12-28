@@ -344,6 +344,64 @@ cd frontend
 npm run eval:retrieval
 ```
 
+## How do models do on questions people labelled?
+
+The 64 questions in the study were written for this project, and ten models got
+all of them right. This is a much larger set that other people wrote or labelled:
+2,000 questions, 250 for each of eight skills, put to 21 models.
+
+| Skill            | Where the questions come from                                                                           | Average right | Best model | Weakest model |
+| ---------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------------- |
+| Sentiment        | Tweets from [TweetEval](https://github.com/cardiffnlp/tweeteval)                                        | 68.7%         | 74.8%      | 61.2%         |
+| Emotion          | Tweets from TweetEval                                                                                   | 81.5%         | 84.0%      | 75.2%         |
+| Irony            | Tweets from TweetEval                                                                                   | 78.5%         | 91.2%      | 58.0%         |
+| Who is meant     | Wikipedia passages from [GAP](https://github.com/google-research-datasets/gap-coreference) (Apache 2.0) | 86.0%         | 95.2%      | 60.8%         |
+| Indirect replies | Questions and replies from [Circa](https://github.com/google-research-datasets/circa) (CC BY 4.0)       | 93.8%         | 98.0%      | 81.2%         |
+| Opposites        | [SemAntoNeg](https://github.com/Helsinki-NLP/SemAntoNeg) (CC BY 4.0)                                    | 90.2%         | 98.8%      | 60.8%         |
+| Metaphors        | [Fig-QA](https://github.com/nightingal3/Fig-QA) (MIT)                                                   | 91.0%         | 99.2%      | 57.2%         |
+| Requests         | [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0)                                               | 95.9%         | 98.8%      | 86.4%         |
+
+The labels are drawn as evenly as each set allows, the options are shuffled, and the
+draw always gives the same questions. A guess gets half right on Irony and
+Metaphors and a third on the rest. For Emotion the wrong options are two of the other
+three emotions. For Requests they come from the same subject, such as two other
+things people ask a bank.
+
+The likely range beside each score is a 95% Wilson interval. The models answered the
+same questions, so two of them can also be compared one question at a time, with an
+exact McNemar test:
+
+| Compared with DeepSeek V4.1 Flash | Only it was right | Only DeepSeek was right | p      |
+| --------------------------------- | ----------------- | ----------------------- | ------ |
+| Claude Opus 5.6                   | 62                | 25                      | 0.0001 |
+| GPT-6.2 Sol                       | 50                | 29                      | 0.02   |
+| Claude Sonnet 5.6                 | 52                | 41                      | 0.30   |
+| Gemini 4 Hydrogen                 | 57                | 49                      | 0.50   |
+
+So the first lead is very unlikely to be luck, the second probably is not, and the last
+two could be.
+
+The app's own sentiment model took the 250 sentiment tweets as well. It got 74.0%
+right. Claude Opus 5.6 got 74.8%, GPT-6.2 Sol got the same 74.0% and the other 19 got
+less. This is not an even contest. The small model learned from 45,615 tweets of the
+same kind, labelled to the same rules, while the others had one line of instructions.
+
+How far to trust it: every model answered once, so a repeat would move the scores a
+little. The sets are public, and a model may have seen some of them in training.
+All 21 models got the same 45 questions wrong, 30 of them about sentiment, and many of
+those are tweets where people could fairly disagree. Nemotron 3.5 Lightning gave no
+letter on 130 questions, most likely because it was still thinking when it reached the
+limit of 1,400 tokens. They count as wrong, so it may do better with a longer one. Each
+answer was one letter, which says little about how well a model writes.
+
+The tweets are not copied into this repo. The script downloads them.
+
+```bash
+cd frontend
+npm run study:public
+npm run study:own
+```
+
 ## How much of a study score is chance?
 
 The language study asked each model once. To see what a second go might have changed, this puts
@@ -393,7 +451,7 @@ left unsaid was hardest at 45.8%, then tone at 50.7% and sarcasm at 52.8%.
 Five questions beat every model in every order. All eight took "The instructions were so clear
 that four of us, two of them engineers, needed only an afternoon to put up one shelf" to mean
 the instructions were easy to follow. They also took "I am not angry. I am writing this slowly
-and calmly so that it is quite clear how not angry I am" as calm or confused.
+and calmly so that it is quite clear how not angry I am" as calm.
 
 Moving the options was worth doing. The right answer was C in a third of the questions asked, but
 Ministral 3 3B picked C for only 25 of its 144 answers.
@@ -567,7 +625,7 @@ part of it was marked.
 | 5,509 sentences, 362 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
 | ----------------------------------------- | ---------------- | -------------- | -------------------- |
 | Closeness in meaning, at 0.5              | 32.3%            | 19.7%          | 10.4%                |
-| Shared words, at half, and no new numbers | 56.9%            | 12.8%          | 23.8%                |
+| Shared words, at half, and no new numbers | 56.9%            | 12.9%          | 23.7%                |
 
 The lab used to flag a sentence when its embedding was not close to any passage.
 This test showed that was only a little better than guessing: an invented detail

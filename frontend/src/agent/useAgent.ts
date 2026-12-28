@@ -34,7 +34,10 @@ export function withEvent(steps: ToolStep[], event: AgentEvent): ToolStep[] {
     case "tool-started":
       return [...steps, { id: event.id, name: event.name, input: event.input, output: null }];
     case "tool-finished":
-      return steps.map((step) => (step.id === event.id ? { ...step, output: event.output } : step));
+      // Some models number their calls from the start again each turn, so a finished step can share the id.
+      return steps.map((step) =>
+        step.id === event.id && step.output === null ? { ...step, output: event.output } : step,
+      );
     default:
       return steps;
   }

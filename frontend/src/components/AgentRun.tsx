@@ -49,8 +49,8 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
         <div>
           <h2 className="sr-only">Steps</h2>
           <ol className="space-y-1.5">
-            {steps.map((step) => (
-              <StepRow key={step.id} step={step} labelStatus={labelStatus} />
+            {steps.map((step, position) => (
+              <StepRow key={position} step={step} labelStatus={labelStatus} />
             ))}
           </ol>
         </div>

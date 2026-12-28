@@ -62,3 +62,15 @@ test("treats an error page that is not JSON as resting", async () => {
     reason: "unavailable",
   });
 });
+
+test.each([{ error: { code: "500", message: "Internal error" } }, null])(
+  "treats JSON that did not come from the route as resting: %j",
+  async (body) => {
+    answerWith(body, 500);
+
+    expect(await sendTurn([], "openai/gpt-oss-20b")).toEqual({
+      status: "resting",
+      reason: "unavailable",
+    });
+  },
+);

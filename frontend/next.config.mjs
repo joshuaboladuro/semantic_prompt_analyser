@@ -25,6 +25,7 @@ const nextConfig = {
     { source: "/models/:path*", headers: CACHE_FOR_A_YEAR },
     { source: "/ort/:path*", headers: CACHE_FOR_A_YEAR },
     { source: "/pglite/:path*", headers: CACHE_FOR_A_DAY },
+    { source: "/video/:path*", headers: CACHE_FOR_A_DAY },
     { source: "/pgvector/:path*", headers: CACHE_FOR_A_DAY },
   ],
 };

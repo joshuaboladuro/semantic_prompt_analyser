@@ -271,7 +271,8 @@ function Welcome({ onPick }: { onPick: (example: ExampleRequest) => void }) {
 
 function describeLoaded(count: number, reading: Reading): string | null {
   if (reading === "reading") return "Reading the messages in your browser...";
-  if (count > 0)
+  if (count === 1) return "1 message is loaded in the Search tab. Swap it for yours there.";
+  if (count > 1)
     return `${count} messages are loaded in the Search tab. Swap them for yours there.`;
   if (reading === "failed") return "The messages could not be read. Check them in the Search tab.";
   return null;

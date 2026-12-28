@@ -195,3 +195,19 @@ test("keeps what is typed while the text before it is being added", async () => 
   await screen.findByRole("list", { name: "In your library" });
   expect(box.value).toBe("The second note.");
 });
+
+test("says a model did not answer when the host sends an error of its own", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ error: { code: "500" } }, { status: 500 })),
+  );
+  render(<LabPanel open embed={embed} />);
+  await addText("The parcel was late.");
+
+  fireEvent.change(screen.getByLabelText("Question for the models"), {
+    target: { value: "What goes wrong?" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Race them" }));
+
+  expect(await screen.findAllByText(/did not answer just now/)).toHaveLength(3);
+});

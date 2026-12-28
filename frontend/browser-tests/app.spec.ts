@@ -113,6 +113,30 @@ test("keeps the names of the months apart", async ({ page }) => {
   });
 });
 
+for (const model of ["is downloading", "could not load"]) {
+  test(`keeps the header inside a narrow phone while the model ${model}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "One engine is enough for the width of a line of text.");
+    await page.setViewportSize({ width: 320, height: 640 });
+    // A request that is never answered keeps the page downloading.
+    await page.route("**/models/sentiment/**/*.onnx", (route) =>
+      model === "could not load" ? route.abort() : undefined,
+    );
+    await page.goto("/");
+    const status = page.getByRole("banner").getByText(/Downloading|try again/);
+    await expect(status).toBeAttached();
+
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(320);
+    if (model === "could not load") {
+      const message = await page.getByRole("banner").getByRole("alert").boundingBox();
+      expect(message!.y).toBeGreaterThanOrEqual(0);
+    }
+  });
+}
+
 test("tells browsers not to guess file types or let other sites frame the page", async ({
   request,
 }) => {
@@ -140,4 +164,77 @@ test("keeps an edit made in Search while Chat is reading the messages", async ({
   await expect(chat).not.toContainText("Reading the messages");
   await openTab(page, "Search");
   await expect(box).toHaveValue("My own message");
+});
+
+test("shows the video on a page of its own", async ({ page, request }) => {
+  await page.goto("/demo");
+  await expect(page).toHaveTitle("Semantic Prompt Analyser: the full tour");
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(width).toBeLessThanOrEqual(0);
+
+  // Phones ask for a video in parts, and Safari will not play one that comes back whole.
+  const source = await page.locator("video source").getAttribute("src");
+  const part = await request.get(source!, { headers: { range: "bytes=0-99" } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()["content-type"]).toBe("video/mp4");
+
+  await page.getByRole("link", { name: "Try it yourself" }).click();
+  await expect(page.getByRole("tab", { name: "Message" })).toBeVisible();
+});
+
+test("survives the browser translating the page", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByLabel("Text to analyse");
+  await expect(page.getByLabel("Result", { exact: true })).toContainText("Reads");
+
+  // Chrome swaps each piece of text for its own elements, unless the page asks it not to.
+  await page.evaluate(() => {
+    const swap = () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      for (const text of texts) {
+        if (!text.data.trim() || text.parentElement?.closest("font, script, [translate=no]")) {
+          continue;
+        }
+        const translated = document.createElement("font");
+        translated.textContent = text.data;
+        text.replaceWith(translated);
+      }
+    };
+    swap();
+    new MutationObserver(swap).observe(document.body, { childList: true, subtree: true });
+  });
+
+  for (const { text, label } of MESSAGES) {
+    await box.fill(text);
+    await expect(page.getByLabel("Result", { exact: true })).toContainText(`Reads ${label}`);
+  }
+  const compare = await openTab(page, "Compare");
+  await expect(compare).toContainText("Same point?");
+  await compare.getByRole("textbox").first().fill("This is terrible");
+  await compare.getByRole("textbox").last().fill("This is not so good");
+  await expect(compare).toContainText('Only the second version has a word like "not"');
+});
+
+test("keeps the charts and the chosen tab visible in high contrast", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium can switch high contrast on in a test.");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const batch = await openTab(page, "Batch");
+  await expect(batch).toContainText("Over time");
+
+  const colours = await batch
+    .locator("li [aria-hidden] div:empty")
+    .evaluateAll((bars) => [...new Set(bars.map((bar) => getComputedStyle(bar).backgroundColor))]);
+  expect(colours).toHaveLength(3);
+
+  const line = (name: string) =>
+    page
+      .getByRole("tab", { name })
+      .evaluate((tab) => getComputedStyle(tab).getPropertyValue("border-bottom-color"));
+  expect(await line("Batch")).not.toBe(await line("Search"));
 });

@@ -8,12 +8,18 @@ how much of that small and large models pick up.
 
 Type a message and see how positive, neutral and negative it reads, with exact
 percentages for all three, which words drove the score and how each sentence
-scored. A small open model does the work inside your browser, so there is no
-server to wait for and scoring never sends your text anywhere.
+scored. I fine tuned a small open model on 45,615 labelled tweets, quantised it to
+8 bits, and run it inside your browser with ONNX Runtime and WebAssembly. There is
+no API call and no server to wait for, and scoring never sends your text anywhere.
 
 Then open the Model lab, add your own reviews, notes or documents, and race open
 and closed language models on the same question to see which one reads your text
-best, how fast, and for how much.
+best, how fast, and for how much. The answers come from your own text through
+retrieval (RAG) with Postgres and pgvector, and the chat is an agent that chooses
+between 11 tools to score, search, compare and rewrite.
+
+The proof is all here: the [training code](training), the
+[results](#the-model) and [every evaluation](docs/evaluations.md).
 
 **Try it: https://sentiment.joshuaboladuro.com**
 
@@ -22,13 +28,17 @@ Postgres with pgvector in the browser, and FastAPI.
 
 [![Typing a message and watching it being scored, then the face following the pointer, each share being picked out on the ring and the words lifting as they are pointed at](docs/screenshots/demo.gif)](https://sentiment.joshuaboladuro.com)
 
+The full tour, every tab in two minutes:
+
+[![The app in dark mode scoring a message about a coat as 76.5% positive, with a play button over it](docs/screenshots/tour.jpg)](https://sentiment.joshuaboladuro.com/demo)
+
 ## What it does
 
 **Score a message**
 
 - Positive, neutral and negative to one decimal place, always adding up to 100.0%, updating as you type.
 - Which words moved the score and by how much, plus a score for each sentence.
-- The strongest of 28 emotions, and intent, topic and tone if you ask for them.
+- The strongest of 27 emotions, and intent, topic and tone if you ask for them.
 - A warning when a message does not look like English, which is the only language the model learned, or uses emoji, which it cannot read.
 - Two versions side by side in Compare, with a check that a rewrite still makes the same point.
 
@@ -65,7 +75,7 @@ Batch mode on the made up example reviews, and the themes found in them:
 
 ![A ring with the split by label, the most common emotions and the first ten rows of the table of scored messages](docs/screenshots/batch.png)
 
-![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
+![Five themes, each with its size, typical message and sentiment split, above a map that places each message by meaning and colours it by label](docs/screenshots/themes.png)
 
 The same example reviews over time, with their made up dates:
 
@@ -162,7 +172,7 @@ language.
 Every number the app shows about itself comes from a test in this repo. Open
 "How accurate is it?" at the foot of the page to see them all.
 
-![Eighteen tests as one figure each, in four groups, with the sentiment one open and a table of what the model said for each label people gave](docs/screenshots/evals.png)
+![Nineteen tests as one figure each, in four groups, with the sentiment one open and a table of what the model said for each label people gave](docs/screenshots/evals.png)
 
 | What is tested                     | How                                                                                         | Result                                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -176,19 +186,20 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Close in meaning                   | 1,379 public pairs of sentences that people scored for how alike they are                   | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                                           |
 | Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                        | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
 | Themes                             | 200 batches of public questions that people sorted into topics                              | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
+| Language understanding, at scale   | 2,000 public questions labelled by people, 750 of them about real tweets, put to 21 models  | 92.3% right for the best closed model and 90.5% for the best open one ([the language study](#the-language-study))                                                                         |
 | Language understanding             | 64 questions on eight skills, put to 20 open and closed models                              | [The language study](#the-language-study)                                                                                                                                                 |
 | Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
 | Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
 | Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                  | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
 | Picking the right tool in the chat | 52 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 94.2% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
 | Kinder rewrites                    | 40 negative public comments, rewritten by the same small model                              | 92.5% came out less negative, but only 25.0% passed the same point check ([details](docs/evaluations.md#is-a-kinder-rewrite-really-kinder-and-still-the-same-message))                    |
-| Spotting a made up sentence        | 5,509 sentences from 875 answers, marked by people                                          | 56.9% of the made up ones flagged, and 12.8% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
+| Spotting a made up sentence        | 5,509 sentences from 875 answers, marked by people                                          | 56.9% of the made up ones flagged, and 12.9% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
 | Answers from your text             | Each sentence of a Model lab answer against the passages it was given                       | Shown on every answer                                                                                                                                                                     |
 | Made up citations                  | Citations to a passage that was never given                                                 | Pointed out on the answer                                                                                                                                                                 |
 | Rewrites                           | The rewrite scored beside the original, and whether the two make the same point             | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first seventeen can be repeated from [`training/`](training), `npm run study`
+The first eighteen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).
@@ -196,9 +207,51 @@ How each test was run, and how far to trust it, is in [`docs/evaluations.md`](do
 ## The language study
 
 The rest of the app reads tone from words. The Study tab asks how well language
-models do with the parts of meaning that are not in the words. It puts 64
-short multiple choice questions, eight for each of eight skills, to twenty
-models. They were asked on 26 December 2026.
+models do with the parts of meaning that are not in the words.
+
+### 2,000 questions that people labelled
+
+Twenty one models, 14 of them with open weights, each answered the same 2,000
+multiple choice questions on 28 December 2026. That is 42,000 answers. The
+questions come from six public sets that people wrote or labelled, 250 for each
+of eight skills, and three of the skills use 750 real tweets between them.
+
+![A table of twenty one models by share right, with the likely range of each and a shaded figure for each of the eight skills](docs/screenshots/public-study.png)
+
+| Model               | Weights | Right | Likely range   | Cost of 1,000 answers |
+| ------------------- | ------- | ----- | -------------- | --------------------- |
+| Claude Opus 5.6     | Closed  | 92.3% | 91.0% to 93.4% | $0.88                 |
+| GPT-6.2 Sol         | Closed  | 91.5% | 90.2% to 92.6% | $0.24                 |
+| Claude Sonnet 5.6   | Closed  | 91.0% | 89.7% to 92.2% | $0.49                 |
+| Gemini 4 Hydrogen   | Closed  | 90.8% | 89.5% to 92.0% | $0.99                 |
+| DeepSeek V4.1 Flash | Open    | 90.5% | 89.1% to 91.7% | $0.09                 |
+| Muse Glimmer 1.5    | Open    | 89.9% | 88.5% to 91.1% | $0.19                 |
+| Qwen4 35B           | Open    | 88.8% | 87.3% to 90.1% | $0.03                 |
+
+What stood out:
+
+- **An open model came close to the best.** DeepSeek V4.1 Flash finished 1.8 points behind Claude Opus 5.6, for about a tenth of the price. Its gap to Claude Sonnet 5.6 and Gemini 4 Hydrogen is small enough to be luck.
+- **The app's own small model held up on tweets.** On the 250 sentiment tweets it got 74.0% right, more than 19 of the 21 language models, from a 23 MB file that runs in the browser. It was trained on tweets labelled the same way, which helps it, and sentiment is all it does.
+- **Judging feeling is harder than following meaning.** The models averaged 68.7% on sentiment and 93.8% on what an indirect reply means. All 21 disagreed with the label on 30 of the sentiment tweets, which may say as much about the labels as the models.
+- **The smallest models trip on opposites.** Asked which sentence means the same as "It's not bad at all", or others like it, Llama 3.1 8B and Ministral 3B got about 6 in 10 right, against 98.8% for Claude Opus 5.6.
+
+How far to trust it: each model answered once. The sets are public, so a model may
+have met some of them in training, and people do not always agree on the labels.
+There is more in [the write up](docs/evaluations.md#how-do-models-do-on-questions-people-labelled).
+[Every answer](frontend/src/study/public/results.json) is in the repo, and the study
+runs from [GitHub Actions](.github/workflows/public-study.yml) or with:
+
+```bash
+cd frontend
+MODEL_API_URL=https://openrouter.ai/api/v1 MODEL_API_KEY=your-key npm run study:public
+```
+
+It cost about seven dollars. No new model is started once `SPEND_LIMIT` dollars are gone.
+
+### 64 questions written for this project
+
+These came first: eight for each of eight skills, put to twenty models on
+26 December 2026.
 
 ![A table of twenty models by score, with the misses shaded under each of the eight skills, and the time and cost of each model](docs/screenshots/study.png)
 
@@ -321,8 +374,8 @@ Then check two things:
 
 The chat needs a model that can call tools. The lab works with any of them.
 
-The live app is hosted on Vercel and uses its AI Gateway, which is what the code
-falls back to when no address is set.
+The live app calls its models through an AI gateway, which is what the code falls
+back to when no address is set.
 
 ### The AI routes
 

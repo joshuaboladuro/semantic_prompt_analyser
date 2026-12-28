@@ -9,7 +9,7 @@ import { DOWNLOAD_BYTES, trackDownload } from "./downloadProgress";
 import { readable } from "./readable";
 import { scoreEmotions, type EmotionHead } from "./emotions";
 import { groupByMeaning } from "./grouping";
-import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
+import { shareGroup, type LabelGroup } from "./labels";
 import { normalise } from "./normalise";
 import { eachAlone } from "./oneAtATime";
 import type { ModelName, Task, TaskOutput, WorkerMessage, WorkerRequest } from "./protocol";
@@ -150,14 +150,7 @@ async function shareLabels(
 ): Promise<number[][][]> {
   const label = await labeller();
   const shareGroups = (text: string) =>
-    eachAlone(
-      groups,
-      async ({ labels, template }) => {
-        const ranked = await label(readable(text), labels, { hypothesis_template: template });
-        return inAskedOrder(labels, ranked as RankedLabels);
-      },
-      stillWanted,
-    );
+    eachAlone(groups, (group) => shareGroup(label, text, group), stillWanted);
   return eachAlone(texts, shareGroups, stillWanted);
 }
 

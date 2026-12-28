@@ -118,3 +118,12 @@ def test_markdown_and_tags_in_a_message_are_shown_as_typed() -> None:
     assert (
         r'"\*\*Late\*\* !\[](https://example.com/a.png) \<b>a\\\|b\</b> \`x\`" (negative 95.0%)' in report
     )
+
+
+def test_underscores_tildes_and_character_codes_are_shown_as_typed() -> None:
+    text = "_so_ ~~good~~ &lt;3 A&B é_é order_id https://a.b/_c_d~"
+    report = markdown_report([scored(text, 0.02, 0.95)], None)
+
+    assert (
+        r'"\_so\_ \~\~good\~\~ \&lt;3 A&B é_é order_id https://a.b/_c_d~" (negative 95.0%)' in report
+    )

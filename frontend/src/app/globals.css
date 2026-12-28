@@ -86,3 +86,23 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* High contrast settings drop background colours, which would leave the charts blank. */
+@media (forced-colors: active) {
+  [style*="background"]:empty,
+  .bg-accent:empty,
+  .bg-faint:empty,
+  .bg-track {
+    forced-color-adjust: none;
+  }
+
+  /* They also draw see through borders, and give every choice the same colours. */
+  [role="tab"][aria-selected="false"] {
+    border-color: Canvas;
+  }
+
+  [aria-pressed="true"],
+  label:has(> .sr-only:checked) {
+    outline: 2px solid Highlight;
+  }
+}
