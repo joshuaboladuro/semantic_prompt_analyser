@@ -36,7 +36,7 @@ export const TOOLS: ToolDefinition[] = [
       required: ["before", "after"],
     },
   },
-  textTool("emotions", "Score a text against 28 emotions, each from 0 to 1 on its own."),
+  textTool("emotions", "Score a text against 27 emotions, each from 0 to 1 on its own."),
   textTool("labels", "Read the intent, topic and tone of a text as shares of fixed label groups."),
   textTool("sentences", "Split a text into sentences and score the sentiment of each one."),
   textTool(
