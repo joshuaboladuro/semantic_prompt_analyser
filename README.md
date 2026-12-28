@@ -65,7 +65,7 @@ Batch mode on the made up example reviews, and the themes found in them:
 
 ![A ring with the split by label, the most common emotions and the first ten rows of the table of scored messages](docs/screenshots/batch.png)
 
-![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
+![Five themes, each with its size, typical message and sentiment split, above a map that places each message by meaning and colours it by label](docs/screenshots/themes.png)
 
 The same example reviews over time, with their made up dates:
 
