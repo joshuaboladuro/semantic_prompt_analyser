@@ -16,9 +16,17 @@ function toPrompt({ text, question, options }) {
   return `Text: ${text}\n\nQuestion: ${question}\n${choices}`;
 }
 
-/** The letter a reply settles on. A reply without one is marked as wrong. */
-function readLetter(reply) {
-  const answer = reply.replace(/^[\s\S]*<\/think>/, "").trim();
+// An emoji can come with a hidden character after it that only changes how it is drawn.
+const plain = (text) => text.replaceAll("\uFE0F", "").trim();
+
+/**
+ * The letter a reply settles on, or the letter of the option it repeats word for word. A reply
+ * with neither is marked as wrong.
+ */
+export function readLetter(reply, options) {
+  const answer = plain(reply.replace(/^[\s\S]*<\/think>/, ""));
+  const repeated = options.findIndex((option) => plain(option) === answer);
+  if (repeated !== -1) return LETTERS[repeated];
   return answer.match(/(?:^|[^A-Za-z'])([ABC])(?![A-Za-z'])/)?.[1] ?? NO_ANSWER;
 }
 
@@ -45,7 +53,7 @@ async function askOnce(model, item, instructions) {
   }
   const { choices, usage } = await response.json();
   return {
-    letter: readLetter(choices[0].message.content ?? ""),
+    letter: readLetter(choices[0].message.content ?? "", item.options),
     milliseconds: Math.round(performance.now() - started),
     inputTokens: usage.prompt_tokens,
     outputTokens: usage.completion_tokens,
