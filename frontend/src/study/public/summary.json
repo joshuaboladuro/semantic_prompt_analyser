@@ -406,6 +406,34 @@
     },
     {
       "model": {
+        "id": "openai/gpt-oss-20b",
+        "name": "gpt-oss 20B",
+        "maker": "OpenAI",
+        "openWeights": true,
+        "inputPrice": 0.03,
+        "outputPrice": 0.14
+      },
+      "right": 0.8535,
+      "range": [
+        0.8373248362327892,
+        0.8683197616236483
+      ],
+      "bySkill": [
+        0.656,
+        0.832,
+        0.82,
+        0.856,
+        0.924,
+        0.9,
+        0.864,
+        0.976
+      ],
+      "medianMilliseconds": 503,
+      "dollars": 0.000011117615000000001,
+      "refused": 0
+    },
+    {
+      "model": {
         "id": "nvidia/nemotron-3.5-lightning",
         "name": "Nemotron 3.5 Lightning 30B",
         "maker": "NVIDIA",
@@ -486,6 +514,90 @@
       ],
       "medianMilliseconds": 451,
       "dollars": 0.00001724235,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "meta/llama-3.1-8b",
+        "name": "Llama 3.1 8B",
+        "maker": "Meta",
+        "openWeights": true,
+        "inputPrice": 0.22,
+        "outputPrice": 0.22
+      },
+      "right": 0.752,
+      "range": [
+        0.7326021259165472,
+        0.7704316468127943
+      ],
+      "bySkill": [
+        0.612,
+        0.832,
+        0.644,
+        0.684,
+        0.868,
+        0.608,
+        0.82,
+        0.948
+      ],
+      "medianMilliseconds": 283,
+      "dollars": 0.00002253438,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "mistral/ministral-8b",
+        "name": "Ministral 8B",
+        "maker": "Mistral",
+        "openWeights": true,
+        "inputPrice": 0.15,
+        "outputPrice": 0.15
+      },
+      "right": 0.715,
+      "range": [
+        0.6948183854389274,
+        0.734357253992852
+      ],
+      "bySkill": [
+        0.644,
+        0.752,
+        0.58,
+        0.66,
+        0.852,
+        0.74,
+        0.572,
+        0.92
+      ],
+      "medianMilliseconds": 473,
+      "dollars": 0.00001382565,
+      "refused": 0
+    },
+    {
+      "model": {
+        "id": "mistral/ministral-3b",
+        "name": "Ministral 3B",
+        "maker": "Mistral",
+        "openWeights": true,
+        "inputPrice": 0.1,
+        "outputPrice": 0.1
+      },
+      "right": 0.709,
+      "range": [
+        0.6887071548990193,
+        0.7284914899439662
+      ],
+      "bySkill": [
+        0.632,
+        0.768,
+        0.62,
+        0.608,
+        0.812,
+        0.624,
+        0.744,
+        0.864
+      ],
+      "medianMilliseconds": 424,
+      "dollars": 0.0000092105,
       "refused": 0
     }
   ]
