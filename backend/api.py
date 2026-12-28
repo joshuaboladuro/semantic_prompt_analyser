@@ -22,7 +22,7 @@ from sentiment import DEFAULT_MODEL, SentimentAnalyser, SentimentResult
 MAX_TEXT_LENGTH = 2000
 MAX_BATCH_SIZE = 100
 
-app = FastAPI(title="Sentiment Prompt Analyser API", version="1.1.0")
+app = FastAPI(title="Semantic Prompt Analyser API", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,

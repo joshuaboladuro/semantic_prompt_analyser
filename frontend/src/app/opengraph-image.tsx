@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { LABELS } from "@/analysis/types";
 import { LABEL_STYLE } from "@/components/labelStyle";
 
-export const alt = "Sentiment Prompt Analyser";
+export const alt = "Semantic Prompt Analyser";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,7 +22,7 @@ export default function OpenGraphImage() {
       }}
     >
       <div style={{ display: "flex", fontSize: 76, fontWeight: 700, letterSpacing: -2 }}>
-        Sentiment Prompt Analyser
+        Semantic Prompt Analyser
       </div>
       <div style={{ display: "flex", marginTop: 24, fontSize: 34, color: "#52525b" }}>
         What a message really says, to one decimal place. Small open models, running in your

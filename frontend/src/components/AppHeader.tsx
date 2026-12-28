@@ -16,7 +16,7 @@ export function AppHeader({ tabs, status }: Props) {
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
         <h1 className="group flex items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold tracking-tight">
           <Mark />
-          <span className="md:max-lg:sr-only">Sentiment Prompt Analyser</span>
+          <span className="md:max-lg:sr-only">Semantic Prompt Analyser</span>
         </h1>
         {tabs}
         <div className="ml-auto flex items-center gap-1">

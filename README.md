@@ -1,4 +1,4 @@
-# Sentiment Prompt Analyser
+# Semantic Prompt Analyser
 
 [![Live app](https://img.shields.io/badge/Live_app-sentiment.joshuaboladuro.com-1fa971)](https://sentiment.joshuaboladuro.com)
 [![CI](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml/badge.svg)](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml)
