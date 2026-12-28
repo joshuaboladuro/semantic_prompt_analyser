@@ -78,6 +78,16 @@ test("answers a chat turn and counts it", async () => {
   expect(stored.usage.total).toBe(1);
 });
 
+test("answers a lab question without long dashes, except in what it quotes", async () => {
+  const content = 'It was slow — "late — again" [1] — and "cold — grey" too.';
+  stubGateway(() => Response.json({ choices: [{ message: { content } }] }));
+
+  const question = { ...QUESTION, passages: ["The parcel was late — again."] };
+  const body = await (await answerRoute.POST(post(question))).json();
+
+  expect(body.answer).toBe('It was slow, "late — again" [1], and "cold, grey" too.');
+});
+
 test("answers a lab question with its cost and time", async () => {
   stubGateway(answered);
 

@@ -1,6 +1,7 @@
 import { clip } from "@/analysis/clip";
 import { MAX_BLOCKS_PER_MESSAGE, MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import type { AgentMessage, Block, ToolResultBlock, ToolUseBlock } from "./messages";
+import { withoutLongDashes } from "./plainDashes";
 import type { AgentResponse, RestingReason } from "./protocol";
 import { comparisonToMake } from "./rewriteCheck";
 
@@ -16,6 +17,9 @@ export type Outcome =
 
 /** The step that measures a rewrite the model gave in its answer without measuring it. */
 export const ANSWER_CHECK_ID = "answer-check";
+
+/** The tools whose results give the visitor's messages, documents or notes word for word. */
+const TOOLS_THAT_QUOTE = ["search", "themes", "library", "recall"];
 
 /** An earlier request and its answer, sent along so a follow up question makes sense. */
 export interface Exchange {
@@ -69,12 +73,23 @@ export async function runAgent(
     );
   }
 
+  const visitorTexts = previous ? [prompt, previous.prompt] : [prompt];
+  /** Clears the long dashes out of a rewrite, and leaves the visitor's own wording alone. */
+  const withPlainRewrite = (name: string, input: Record<string, unknown>) =>
+    name === "compare" &&
+    typeof input.after === "string" &&
+    !visitorTexts.some((text) => text.includes(String(input.after)))
+      ? { ...input, after: withoutLongDashes(input.after, visitorTexts) }
+      : input;
+
   const steps: Pick<ToolUseBlock, "name" | "input">[] = [];
-  async function runStep(id: string, name: string, input: Record<string, unknown>) {
+  async function runStep(id: string, name: string, given: Record<string, unknown>) {
+    const input = withPlainRewrite(name, given);
     steps.push({ name, input });
     onEvent({ type: "tool-started", id, name, input });
     const output = await runTool(name, input);
     onEvent({ type: "tool-finished", id, output });
+    if (TOOLS_THAT_QUOTE.includes(name)) visitorTexts.push(output);
     return output;
   }
 
@@ -90,7 +105,7 @@ export async function runAgent(
     const content = turn.content.slice(0, MAX_BLOCKS_PER_MESSAGE);
     const calls = content.filter(isToolUse);
     if (turn.stopReason !== "tool_use" || calls.length === 0) {
-      const text = textOf(turn.content);
+      const text = withoutLongDashes(textOf(turn.content), visitorTexts);
       if (!text) {
         return { status: "failed", message: "The model did not give an answer. Try asking again." };
       }

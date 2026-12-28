@@ -4,6 +4,7 @@ import { refusalMessage } from "@/agent/gatewayError";
 import { MAX_OUTPUT_TOKENS } from "@/agent/limits";
 import { InvalidRequest } from "@/agent/messages";
 import { costInDollars } from "@/agent/models";
+import { withoutLongDashes } from "@/agent/plainDashes";
 import { ANSWER_PROMPT, parseQuestion, type AnswerResponse } from "@/library/question";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +49,10 @@ export async function POST(request: Request): Promise<Response> {
     );
     return reply({
       status: "ok",
-      answer: content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n\n"),
+      answer: withoutLongDashes(
+        content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n\n"),
+        [prompt],
+      ),
       milliseconds: Math.round(performance.now() - started),
       dollars: costInDollars(model, tokens),
       tokens: tokens.input + tokens.output,

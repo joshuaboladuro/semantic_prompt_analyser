@@ -1,0 +1,34 @@
+import { expect, test } from "vitest";
+import { withoutLongDashes } from "./plainDashes";
+
+test.each([
+  ["It takes longer — nearly three weeks — and", "It takes longer, nearly three weeks, and"],
+  ["late—again", "late, again"],
+  ["late —— again", "late, again"],
+  ["slow – and rude", "slow, and rude"],
+  ["It was late. — Nobody said why", "It was late. Nobody said why"],
+  ['They wrote "late" — twice', 'They wrote "late", twice'],
+  ['Try "Running late — all well?"', 'Try "Running late, all well?"'],
+  ["In 2024 — 12 complaints", "In 2024, 12 complaints"],
+  ["It was late —\nand cold", "It was late,\nand cold"],
+  ["It was late —", "It was late"],
+  ["— late\n— broken", "- late\n- broken"],
+  ["| late | — |", "| late | - |"],
+])("writes %j without long dashes", (text, plain) => {
+  expect(withoutLongDashes(text, [])).toBe(plain);
+});
+
+test.each([
+  'The message says "late — again".',
+  "The message says “late — again.”",
+  'It says "It came late — ag..." and more',
+  "Run `a — b`",
+  "10—20 days",
+  "10 – 20 days",
+  "A score of –0.5",
+  "2024–2026",
+  "- late\n- broken",
+  "A well-known fault",
+])("leaves %j alone", (text) => {
+  expect(withoutLongDashes(text, ["It came late — again."])).toBe(text);
+});
