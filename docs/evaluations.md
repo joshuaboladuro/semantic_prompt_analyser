@@ -490,8 +490,8 @@ each answer show which tool was used.
 
 The model is [Ministral 3 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF)
 (Apache 2.0) as a 4 bit file (Q4_K_M), run with llama.cpp on two processor cores at a
-temperature of 0. It is one of the smallest the chat offers. The chat starts with gpt-oss 20B,
-which has not been tested.
+temperature of 0. It is smaller than any model the chat offers now. The chat starts with
+gpt-oss 20B, which has not been tested.
 
 How far to trust it: I wrote the requests, and with 52 of them a gap of one or two
 means nothing. A figure can come from a tool and still be read the wrong way round,

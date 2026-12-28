@@ -165,11 +165,12 @@ test("lets a fourth model take the place of the first one picked", async () => {
   await screen.findByText(/0 of 2000 passages/);
   const box = (name: string) =>
     screen.getByRole("checkbox", { name: new RegExp(`^${name} `) }) as HTMLInputElement;
-  expect(box("Ministral 3B").checked).toBe(true);
+  expect(box("Mistral 5 Nano").checked).toBe(true);
 
   fireEvent.click(box("Gemma 4 26B"));
 
   expect(box("Gemma 4 26B").checked).toBe(true);
-  expect(box("Ministral 3B").checked).toBe(false);
-  expect(screen.getAllByRole("checkbox", { checked: true, name: /\d+B / })).toHaveLength(3);
+  expect(box("Mistral 5 Nano").checked).toBe(false);
+  const picks = within(screen.getByRole("group", { name: /^Pick up to/ }));
+  expect(picks.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
 });

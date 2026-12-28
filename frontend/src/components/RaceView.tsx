@@ -1,4 +1,4 @@
-import { findModel } from "@/agent/models";
+import { modelName } from "@/agent/models";
 import { citedPassages } from "@/library/citations";
 import type { Evidence, Lane } from "@/library/race";
 import type { Race } from "@/library/useRace";
@@ -8,8 +8,6 @@ import { Card } from "./Card";
 import { formatDollars, formatSeconds } from "./raceFormat";
 import { RESTING_DETAIL } from "./restingDetail";
 import { Section } from "./Section";
-
-export const modelName = (id: string) => findModel(id)?.name ?? id;
 
 interface Props {
   race: Race;
