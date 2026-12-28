@@ -21,9 +21,15 @@ interface PanelProps {
   open: boolean;
   readMessages?: () => Promise<void>;
   samePoint?: number;
+  loaded?: string[];
 }
 
-function Panel({ open, readMessages = async () => {}, samePoint = 0.9 }: PanelProps) {
+function Panel({
+  open,
+  readMessages = async () => {},
+  samePoint = 0.9,
+  loaded = ["Late", "Broken"],
+}: PanelProps) {
   const [prompt, setPrompt] = useState("");
   const [index, setIndex] = useState<SearchIndex | null>(null);
   return (
@@ -40,7 +46,7 @@ function Panel({ open, readMessages = async () => {}, samePoint = 0.9 }: PanelPr
       searchIndex={index}
       onReadMessages={async () => {
         await readMessages();
-        setIndex({ messages: ["Late", "Broken"], embeddings: [[1], [1]] });
+        setIndex({ messages: loaded, embeddings: loaded.map(() => [1]) });
       }}
     />
   );
@@ -303,6 +309,14 @@ test("loads messages for an example that asks about them, once", async () => {
   expect(screen.getByRole("button", { name: "Ask" }).hasAttribute("disabled")).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Ask about loaded messages" }));
   expect(readMessages).toHaveBeenCalledTimes(1);
+});
+
+test("words a single loaded message properly", async () => {
+  stubRoute({ status: "ready" });
+  render(<Panel open loaded={["Late"]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Summarise the themes" }));
+
+  expect(await screen.findByText(/^1 message is loaded in the Search tab. Swap it/)).toBeTruthy();
 });
 
 test("says so when the messages could not be read", async () => {

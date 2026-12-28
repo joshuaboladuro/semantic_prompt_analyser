@@ -103,9 +103,9 @@ export function describeWordImpact(words: WordImpact[]): string {
 
 /** How many loaded messages are close to a query, and how those ones read. */
 export function describeMatches(split: BatchSummary, searched: number, minimum: number): string {
-  const count = `${split.total} of the ${searched} loaded messages are at ${minimum.toFixed(2)} similarity or closer`;
+  const count = `${split.total} of the ${searched} loaded messages ${split.total === 1 ? "is" : "are"} at ${minimum.toFixed(2)} similarity or closer`;
   if (split.total === 0) return `${count}, so the ones below are only loosely related.`;
-  return `${count}. By top label those read ${describeScores(split.shares)}.`;
+  return `${count}. By top label ${split.total === 1 ? "it reads" : "those read"} ${describeScores(split.shares)}.`;
 }
 
 export function describeHits(hits: SearchHit[]): string {
