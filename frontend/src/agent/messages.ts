@@ -48,6 +48,15 @@ function shortText(value: unknown, what: string, longest = MAX_TEXT_LENGTH): str
   return value;
 }
 
+/** An object nested thousands deep reads as JSON but runs out of stack when it is written back. */
+function asJson(value: unknown): string {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    throw new InvalidRequest("A tool input is nested too deeply.");
+  }
+}
+
 /** Copies only the fields each block type allows, so nothing else reaches the model. */
 function parseBlock(block: unknown, role: AgentMessage["role"]): Block {
   if (!isRecord(block)) throw new InvalidRequest("Each content block must be an object.");
@@ -56,7 +65,7 @@ function parseBlock(block: unknown, role: AgentMessage["role"]): Block {
     return { type: "text", text: shortText(block.text, "Text") };
   }
   if (block.type === "tool_use" && role === "assistant" && isRecord(block.input)) {
-    shortText(JSON.stringify(block.input), "A tool input", MAX_TOOL_INPUT_LENGTH);
+    shortText(asJson(block.input), "A tool input", MAX_TOOL_INPUT_LENGTH);
     return {
       type: "tool_use",
       id: shortText(block.id, "A tool call id"),

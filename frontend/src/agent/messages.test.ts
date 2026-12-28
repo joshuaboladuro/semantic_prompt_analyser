@@ -6,6 +6,12 @@ function user(text: string) {
   return { role: "user", content: [{ type: "text", text }] };
 }
 
+function nested(depth: number) {
+  const input = JSON.parse(`{"text":${"[".repeat(depth)}${"]".repeat(depth)}}`);
+  const call = { type: "tool_use", id: "call_1", name: "classify", input };
+  return { messages: [user("hi"), { role: "assistant", content: [call] }, user("hi")] };
+}
+
 test("accepts a question from the visitor", () => {
   const body = { messages: [user("Why did this score negative?")] };
 
@@ -60,6 +66,7 @@ test.each([
   ["too many messages", { messages: Array.from({ length: MAX_MESSAGES + 1 }, () => user("hi")) }],
   ["text over the limit", { messages: [user("a".repeat(MAX_TEXT_LENGTH + 1))] }],
   ["a tool input over the limit", comparing("a", "b".repeat(MAX_TOOL_INPUT_LENGTH))],
+  ["a tool input too deep to write out", nested(20_000)],
   ["an unknown role", { messages: [{ role: "system", content: [{ type: "text", text: "hi" }] }] }],
   ["an image block", { messages: [{ role: "user", content: [{ type: "image", source: {} }] }] }],
   [
