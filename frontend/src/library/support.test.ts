@@ -39,6 +39,12 @@ test("does not back a number the passages do not give", () => {
   expect(wordShare("The parcel arrived 7 days late", PASSAGES)).toBe(0);
 });
 
+test("reads a number the same with or without commas between the thousands", () => {
+  expect(wordShare("The budget was £12,000", ["The budget was £12000."])).toBe(1);
+  expect(wordShare("The budget was 1250300", ["The budget was 1,250,300."])).toBe(1);
+  expect(wordShare("The budget was £12,000", ["The budget was £12."])).toBe(0);
+});
+
 test("looks past words about the passages themselves", () => {
   expect(checkableSentences("Based on the passages provided:\nAsk the bank.")).toEqual([
     "Ask the bank.",
