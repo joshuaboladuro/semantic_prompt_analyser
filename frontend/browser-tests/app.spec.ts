@@ -136,5 +136,6 @@ test("keeps an edit made in Search while Chat is reading the messages", async ({
   await openTab(page, "Chat");
 
   await expect(chat).toContainText("The messages could not be read");
+  await openTab(page, "Search");
   await expect(box).toHaveValue("My own message");
 });
